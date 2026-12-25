@@ -1,0 +1,44 @@
+# Guía de uso
+
+## Cómo funciona
+
+Una **skill** es una carpeta con instrucciones que Claude abre cuando el pedido coincide con su descripción. Un **plugin** es un paquete de skills que se instala de una vez. Telar es un plugin.
+
+No hace falta memorizar comandos. Si Claude no usa la skill que esperabas, nómbrala: "usa scroll-3d para esto".
+
+## Pedir bien
+
+Tres datos cambian mucho el resultado:
+
+1. **Qué es y para quién:** "taller de cerámica, para gente que nunca ha usado un torno".
+2. **Qué debe hacer el visitante:** "reservar una clase de prueba".
+3. **Qué material real hay:** textos, fotos, precios, colores.
+
+También puedes fijar la dosis de movimiento y de 3D, de 0 a 3: "movimiento 1, profundidad 0".
+
+## Ejemplos
+
+| Pedido | Skills que intervienen |
+|---|---|
+| "Rediseña el punto de venta de mi restaurante, se usa en tablet" | `telar`, `interfaz-producto`, `revision-interfaz` |
+| "Portafolio con mis proyectos en una galería 3D" | `telar`, `direccion-visual`, `escena-3d` |
+| "Que el logo se arme con partículas al entrar" | `shaders-particulas` |
+| "El menú se siente lento" | `movimiento-ui` |
+| "¿Está lista para publicar?" | `revision-interfaz` |
+
+## Adaptar una plantilla
+
+| Plantilla | Qué cambiar |
+|---|---|
+| Tela viva | Las funciones de `disenos`: reciben hilo y pasada, devuelven un color |
+| Del grano a la taza | `grano`, `montana` y `taza`: devuelven posición, normal y color de un punto |
+| Recorrido por salas | `salas` (color, lado, pieza), `piezas` (perfiles de torno) y las secciones del HTML |
+| Anillo de afiches | `obras` y `dibujos`, o cargar imágenes propias con `TextureLoader` |
+| Capas de una interfaz | El HTML de cada `.capa` y su altura `--z` |
+
+## Silenciar una regla del revisor
+
+```css
+/* telar-ignora rotulo-mayusculas: así está en el letrero del local */
+.letrero { text-transform: uppercase; letter-spacing: .1em; }
+```

@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recorrido por salas: la cámara camina con el scroll</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Hanken+Grotesk:wght@400..700&display=swap">
+<style>
+:root { --claro:#fdf6ec; --tinta:#221018 }
+* { box-sizing:border-box; margin:0 }
+body { background:#5b1730; color:var(--claro); font:400 1.0625rem/1.6 "Hanken Grotesk",system-ui,sans-serif }
+canvas { position:fixed; inset:0; width:100%; height:100svh; display:block }
+.sin-3d canvas { display:none }
+main { position:relative }
+section { min-height:170svh; padding:0 clamp(1.25rem,6vw,6rem); display:flex }
+section:first-child { min-height:130svh } section:last-child { min-height:100svh }
+.ficha { position:sticky; top:0; height:100svh; width:min(24rem,100%); display:flex; flex-direction:column; justify-content:center }
+.der { justify-content:flex-end }
+h1,h2 { font-family:"Young Serif",Georgia,serif; font-weight:400; line-height:1.02; letter-spacing:-.015em; text-wrap:balance }
+h1 { font-size:clamp(2.75rem,4.4vw,4.75rem) } h2 { font-size:clamp(2.25rem,4vw,3.75rem) }
+.ficha > div { background:var(--panel); padding:clamp(1.5rem,2.4vw,2.25rem); display:grid; justify-items:start } /* fondo opaco: la escena cambia detrás y el texto debe leerse siempre */
+section:first-child .ficha { width:min(30vw,30rem); min-width:19rem; justify-content:flex-end; padding-bottom:9svh } section:first-child .ficha > div { background:none; padding:0 }
+p { margin-top:1rem; max-width:36ch; text-wrap:pretty }
+dl { margin-top:1.25rem; display:grid; grid-template-columns:auto 1fr; gap:.15rem 1rem; font-size:.9375rem } dt { opacity:.8 } dd { margin:0 }
+a { margin-top:1.75rem; min-height:3rem; padding:0 1.4rem; display:inline-flex; align-items:center; background:var(--claro); color:var(--tinta); font-weight:600; text-decoration:none }
+a:hover { background:#ffd9a8 } a:focus-visible { outline:3px solid var(--claro); outline-offset:4px }
+@media (max-width:760px) {
+  .ficha,.der .ficha { width:100%; justify-content:flex-end; padding-bottom:7svh }
+  section:first-child .ficha { width:100%; padding-bottom:9svh } section:first-child .ficha > div { background:var(--panel,#4a1027); padding:1.5rem }
+}
+</style>
+</head>
+<body>
+<canvas id="salas" aria-hidden="true"></canvas>
+<main>
+  <section><div class="ficha"><div><h1>Cuatro salas de barro cocido</h1><p>Piezas de taller, hechas a torno y quemadas a leña. Baja para entrar.</p></div></div></section>
+  <section class="der" style="--panel:#4f1c05"><div class="ficha"><div><h2>Tinaja de agua</h2><p>La boca angosta evita que se evapore. La panza la mantiene fresca aun a mediodía.</p><dl><dt>Alto</dt><dd>62 cm</dd><dt>Acabado</dt><dd>Engobe y bruñido</dd></dl></div></div></section>
+  <section style="--panel:#07343a"><div class="ficha"><div><h2>Botella de dos cuerpos</h2><p>Se tornea en dos partes y se une cuando el barro está a punto de cuero. La costura queda a la vista.</p><dl><dt>Alto</dt><dd>48 cm</dd><dt>Acabado</dt><dd>Esmalte de ceniza</dd></dl></div></div></section>
+  <section class="der" style="--panel:#3f2c02"><div class="ficha"><div><h2>Cuenco de reunión</h2><p>Para servir al centro y compartir. El borde ondula porque se retiró del torno con las manos.</p><dl><dt>Ancho</dt><dd>71 cm</dd><dt>Acabado</dt><dd>Esmalte cobrizo</dd></dl></div></div></section>
+  <section style="--panel:#1a1440"><div class="ficha"><div><h2>Ven a verlas de cerca</h2><p>De martes a domingo, de 10 a 18 h. La entrada es libre.</p><a href="#visita">Planear la visita</a></div></div></section>
+</main>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+/* escenario:inicio */
+/**
+ * Escenario: lo que toda escena web necesita y casi nadie escribe.
+ * Tamaño, densidad de píxeles adaptable, pausa fuera de pantalla,
+ * movimiento reducido, pérdida de contexto y limpieza.
+ *
+ * pintar({ t, dt, escena, camara, ancho, alto, reducido }) corre antes de cada cuadro.
+ * Devuelve null si no hay WebGL; en ese caso <html> recibe la clase "sin-3d".
+ */
+function crearEscenario({ lienzo, fov = 35, exposicion = 1, transparente = false, sombras = false, pintar, alMedir }) {
+  const raiz = document.documentElement;
+  let renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({ canvas: lienzo, antialias: true, alpha: transparente, powerPreference: 'high-performance' });
+  } catch {
+    raiz.classList.add('sin-3d');
+    return null;
+  }
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = exposicion;
+  renderer.shadowMap.enabled = sombras;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
+
+  const escena = new THREE.Scene();
+  const camara = new THREE.PerspectiveCamera(fov, 1, 0.1, 100);
+  const consulta = matchMedia('(prefers-reduced-motion: reduce)');
+  const tope = matchMedia('(pointer: coarse)').matches ? 1.5 : 2;
+  let densidad = Math.min(devicePixelRatio || 1, tope);
+  let ancho = 1, alto = 1, t = 0, antes = 0, id = 0, visible = true, lentos = 0, pendiente = false;
+
+  const cuadro = (dt = 0) => {
+    t += dt;
+    pintar?.({ t, dt, escena, camara, ancho, alto, reducido: consulta.matches });
+    renderer.render(escena, camara);
+  };
+  const medir = () => {
+    const caja = lienzo.getBoundingClientRect();
+    ancho = Math.max(1, caja.width); alto = Math.max(1, caja.height);
+    renderer.setPixelRatio(densidad);
+    renderer.setSize(ancho, alto, false);
+    camara.aspect = ancho / alto;
+    alMedir?.({ ancho, alto, camara });
+    camara.updateProjectionMatrix();
+    cuadro();
+  };
+  const ciclo = (ahora) => {
+    id = requestAnimationFrame(ciclo);
+    const real = Math.max(0, (ahora - antes) / 1000); // la marca del primer cuadro puede ser anterior al arranque
+    antes = ahora;
+    // Si el equipo no llega a ~40 cuadros por segundo de forma sostenida, baja la densidad.
+    lentos = real > 0.025 && real < 0.5 ? lentos + 1 : Math.max(0, lentos - 1);
+    if (lentos > 45 && densidad > 1) { densidad = Math.max(1, densidad - 0.25); lentos = 0; medir(); }
+    cuadro(Math.min(real, 0.05));
+  };
+  const decidir = () => {
+    cancelAnimationFrame(id); id = 0;
+    if (visible && !document.hidden && !consulta.matches) { antes = performance.now(); id = requestAnimationFrame(ciclo); }
+    else if (visible) cuadro();
+  };
+  /** Pide un cuadro suelto. Con movimiento reducido no hay ciclo: cada interacción pide el suyo. */
+  const pedir = () => {
+    if (id || pendiente) return;
+    pendiente = true;
+    requestAnimationFrame(() => { pendiente = false; cuadro(); });
+  };
+
+  const observaTamano = new ResizeObserver(medir);
+  const observaVista = new IntersectionObserver(([e]) => { visible = e.isIntersecting; decidir(); });
+  const perdido = (e) => { e.preventDefault(); cancelAnimationFrame(id); id = 0; };
+  const iniciar = () => {
+    observaTamano.observe(lienzo); observaVista.observe(lienzo);
+    document.addEventListener('visibilitychange', decidir);
+    consulta.addEventListener('change', decidir);
+    lienzo.addEventListener('webglcontextlost', perdido);
+    lienzo.addEventListener('webglcontextrestored', decidir);
+    medir(); decidir();
+  };
+  const destruir = () => {
+    cancelAnimationFrame(id);
+    observaTamano.disconnect(); observaVista.disconnect();
+    document.removeEventListener('visibilitychange', decidir);
+    consulta.removeEventListener('change', decidir);
+    lienzo.removeEventListener('webglcontextlost', perdido);
+    lienzo.removeEventListener('webglcontextrestored', decidir);
+    escena.traverse((o) => {
+      o.geometry?.dispose();
+      for (const m of [o.material].flat().filter(Boolean)) {
+        for (const v of Object.values(m)) if (v?.isTexture) v.dispose();
+        m.dispose();
+      }
+    });
+    renderer.dispose();
+  };
+  const api = { renderer, escena, camara, consulta, iniciar, pedir, cuadro, destruir };
+  lienzo.escenario = api;
+  return api;
+}
+/* escenario:fin */
+
+// Cada sala mide LARGO de fondo; se entra por un arco. lado: dónde está la pieza (-1 izquierda, 1 derecha).
+const LARGO = 7, ANCHO = 7, ALTO = 4.4, MURO = .5;
+const salas = [
+  { color: '#7c1c3c' },
+  { color: '#c8541b', lado: -1, pieza: 'tinaja' },
+  { color: '#12616b', lado: 1, pieza: 'botella' },
+  { color: '#a87808', lado: -1, pieza: 'cuenco' },
+  { color: '#33296b', lado: 1, pieza: 'tinaja2' },
+];
+const zSala = (i) => -i * LARGO;
+
+const perfil = (...p) => new THREE.SplineCurve(p.map(([x, y]) => new THREE.Vector2(x, y))).getPoints(90);
+const piezas = {
+  tinaja: { p: perfil([0, 0], [.3, 0], [.36, .05], [.68, .55], [.72, .95], [.42, 1.38], [.26, 1.52], [.27, 1.66], [.36, 1.74], [.31, 1.73], [.21, 1.6]), c: '#8f2f17', r: .42, capa: .35 },
+  botella: { p: perfil([0, 0], [.34, 0], [.42, .06], [.56, .4], [.42, .74], [.3, .82], [.4, .92], [.44, 1.14], [.2, 1.42], [.11, 1.6], [.11, 1.86], [.17, 1.94], [.13, 1.93], [.07, 1.8]), c: '#d7dccb', r: .22, capa: 1 },
+  cuenco: { p: perfil([0, 0], [.32, 0], [.34, .1], [.3, .16], [.62, .38], [.98, .82], [1.04, .98], [.99, .97], [.9, .82], [.55, .42], [0, .26]), c: '#1e6f5c', r: .18, capa: 1, onda: .035 },
+  tinaja2: { p: perfil([0, 0], [.26, 0], [.3, .05], [.44, .5], [.5, 1.05], [.4, 1.55], [.42, 1.8], [.56, 1.95], [.52, 1.95], [.36, 1.76]), c: '#e9b949', r: .3, capa: .8 },
+};
+
+function arco(color) { // muro con vano en arco de medio punto
+  const f = new THREE.Shape([[-ANCHO / 2, 0], [ANCHO / 2, 0], [ANCHO / 2, ALTO], [-ANCHO / 2, ALTO]].map(([x, y]) => new THREE.Vector2(x, y)));
+  const h = new THREE.Path(), r = 1.25, y = 2;
+  h.moveTo(-r, .001); h.lineTo(-r, y); h.absarc(0, y, r, Math.PI, 0, true); h.lineTo(r, .001); h.closePath();
+  f.holes.push(h);
+  const m = new THREE.Mesh(new THREE.ExtrudeGeometry(f, { depth: MURO, bevelEnabled: false, curveSegments: 40 }), new THREE.MeshStandardMaterial({ color, roughness: .95 }));
+  m.castShadow = m.receiveShadow = true;
+  return m;
+}
+function construir(escena) {
+  salas.forEach((s, i) => {
+    const z = zSala(i), mate = new THREE.MeshStandardMaterial({ color: s.color, roughness: .95 });
+    const plano = (w, h, x, y, zz, rx, ry, m) => {
+      const o = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m);
+      o.position.set(x, y, zz); o.rotation.set(rx, ry, 0); o.receiveShadow = true; escena.add(o);
+    };
+    const centro = z - LARGO / 2;
+    plano(LARGO, ALTO, -ANCHO / 2, ALTO / 2, centro, 0, Math.PI / 2, mate);
+    plano(LARGO, ALTO, ANCHO / 2, ALTO / 2, centro, 0, -Math.PI / 2, mate);
+    plano(ANCHO, LARGO, 0, 0, centro, -Math.PI / 2, 0, new THREE.MeshStandardMaterial({ color: new THREE.Color(s.color).multiplyScalar(.42), roughness: .38 }));
+    plano(ANCHO, LARGO, 0, ALTO, centro, Math.PI / 2, 0, mate);
+    if (i < salas.length - 1) { const a = arco(s.color); a.position.z = z - LARGO; escena.add(a); }
+    else plano(ANCHO, ALTO, 0, ALTO / 2, z - LARGO, 0, 0, mate);
+
+    const x = (s.lado ?? 0) * 1.55;
+    const foco = new THREE.SpotLight('#ffe9cf', s.pieza ? 95 : 60, 12, .62, .75, 2);
+    foco.position.set(x * .2 + 1.1, ALTO - .1, centro + 1.7); foco.target.position.set(x, .9, centro);
+    foco.castShadow = true; foco.shadow.mapSize.set(1024, 1024); foco.shadow.bias = -.0004; foco.shadow.normalBias = .02; foco.shadow.radius = 5;
+    escena.add(foco, foco.target);
+    if (!s.pieza) return;
+
+    const d = piezas[s.pieza];
+    const base = new THREE.Mesh(new THREE.BoxGeometry(1.15, .72, 1.15), mate); base.position.set(x, .36, centro);
+    const g = new THREE.LatheGeometry(d.p, 128);
+    if (d.onda) { const p = g.attributes.position; for (let k = 0; k < p.count; k++) { const a = Math.atan2(p.getZ(k), p.getX(k)), r = Math.hypot(p.getX(k), p.getZ(k)); p.setY(k, p.getY(k) + Math.sin(a * 5) * d.onda * r * r); } g.computeVertexNormals(); }
+    const o = new THREE.Mesh(g, new THREE.MeshPhysicalMaterial({ color: d.c, roughness: d.r, clearcoat: d.capa, clearcoatRoughness: .18, side: THREE.DoubleSide }));
+    o.position.set(x, .72, centro);
+    for (const m of [base, o]) { m.castShadow = m.receiveShadow = true; escena.add(m); }
+  });
+}
+
+// Dos curvas: por dónde camina y hacia dónde mira. Un punto de parada por sección.
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const paradas = salas.map((s, i) => {
+  const c = zSala(i) - LARGO / 2;
+  return s.pieza ? { ojo: V(-s.lado * .75, 1.62, c + 3.0), mira: V(s.lado * .55, 1.42, c) } : { ojo: V(0, 1.7, c + 2.9), mira: V(0, 1.75, c - 4) };
+});
+const tramo = (i) => { // de la parada i a la i+1, cruzando el arco por el centro
+  const a = paradas[i], b = paradas[i + 1], umbral = zSala(i + 1);
+  return {
+    ojo: new THREE.CatmullRomCurve3([a.ojo, V(a.ojo.x * .25, 1.62, umbral + 1.6), V(0, 1.6, umbral + .2), b.ojo], false, 'centripetal'),
+    mira: new THREE.CatmullRomCurve3([a.mira, V(0, 1.55, umbral - 1.5), V(b.mira.x * .5, 1.5, umbral - 3), b.mira], false, 'centripetal'),
+  };
+};
+const tramos = paradas.slice(0, -1).map((_, i) => tramo(i));
+const secciones = [...document.querySelectorAll('section')];
+
+/** Posición en el recorrido: el entero es la parada; el decimal, el camino a la siguiente. */
+function lugar() {
+  for (let i = 0; i < secciones.length - 1; i++) {
+    const s = secciones[i], fin = s.offsetTop + s.offsetHeight;
+    if (scrollY < fin) { // la ficha queda quieta (sticky) y luego sale: ahí camina la cámara
+      const f = (scrollY - (fin - innerHeight * 1.1)) / (innerHeight * 1.1);
+      return i + Math.min(1, Math.max(0, f));
+    }
+  }
+  return secciones.length - 1;
+}
+let aqui = 0; const mira = V(0, 0, 0);
+const e = crearEscenario({
+  lienzo: document.getElementById('salas'), fov: 42, sombras: true, exposicion: 1.05,
+  alMedir({ ancho, alto, camara }) { camara.fov = ancho < alto ? 62 : 42; },
+  pintar({ dt, camara, reducido, ancho, alto }) {
+    const m = lugar();
+    aqui = reducido ? Math.round(m) : aqui + (m - aqui) * (1 - Math.exp(-dt * 5)); // reducido: corta de sala en sala
+    const i = Math.max(0, Math.min(tramos.length - 1, Math.floor(aqui))), f = aqui - i, s = f * f * (3 - 2 * f);
+    tramos[i].ojo.getPoint(s, camara.position); tramos[i].mira.getPoint(s, mira);
+    if (ancho < alto) { mira.y -= .55; mira.x += (paradas[Math.round(aqui)].ojo.x < 0 ? 1 : -1) * (paradas[Math.round(aqui)].ojo.x ? .75 : 0); }
+    camara.lookAt(mira);
+  },
+});
+if (e) {
+  const pm = new THREE.PMREMGenerator(e.renderer);
+  e.escena.environment = pm.fromScene(new RoomEnvironment(), .04).texture; e.escena.environmentIntensity = .28; pm.dispose();
+  construir(e.escena);
+  e.renderer.shadowMap.autoUpdate = false; e.renderer.shadowMap.needsUpdate = true; // nada se mueve salvo la cámara
+  addEventListener('scroll', e.pedir, { passive: true });
+  aqui = lugar();
+  e.iniciar();
+}
+</script>
+</body>
+</html>

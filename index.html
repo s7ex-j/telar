@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Telar: skills de diseño web y 3D para Claude</title>
+<meta name="description" content="Nueve skills, cinco plantillas interactivas y un revisor automático para diseñar interfaces web con Claude.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,100..900&family=Instrument+Sans:wght@400..700&display=swap">
+<style>
+* { box-sizing:border-box; margin:0 }
+body { background:#a8123f; color:#fff; font:400 1.0625rem/1.55 "Instrument Sans",system-ui,sans-serif }
+header { padding:clamp(1.25rem,4vw,3.5rem); display:grid; grid-template-columns:minmax(0,3fr) minmax(0,2fr); gap:2rem clamp(2rem,6vw,6rem); align-items:end; min-height:62svh }
+h1 { grid-column:1/-1; font:900 clamp(4rem,20.5vw,24rem)/.72 "Anybody",system-ui,sans-serif; font-stretch:150%; letter-spacing:-.05em; margin-left:-.04em; padding-top:.12em }
+.lema { font-size:clamp(1.25rem,2vw,1.625rem); line-height:1.35; max-width:32ch; text-wrap:balance }
+pre { font:500 .9375rem/1.7 ui-monospace,Consolas,monospace; background:#6b0a27; padding:1rem 1.25rem; overflow-x:auto }
+.franja { --f:#1b2558; --t:#fff; display:grid; grid-template-columns:minmax(0,2fr) minmax(0,3fr); background:var(--f); color:var(--t); text-decoration:none; overflow:hidden }
+.franja div { padding:clamp(1.25rem,4vw,3.5rem); display:flex; flex-direction:column; justify-content:space-between; gap:2rem }
+.franja h2 { font:800 clamp(1.75rem,3.4vw,3.25rem)/1 "Anybody",system-ui,sans-serif; font-stretch:115%; letter-spacing:-.02em; text-wrap:balance }
+.franja p { max-width:36ch }
+.franja strong { text-decoration:underline; text-underline-offset:.3em; text-decoration-thickness:2px }
+.franja img { width:100%; height:100%; aspect-ratio:16/10; object-fit:cover; display:block; transition:transform .5s cubic-bezier(.2,.8,.2,1) }
+.franja:hover img { transform:scale(1.025) }
+.franja:focus-visible { outline:4px solid #fff; outline-offset:-10px }
+@media (max-width:760px) { header { grid-template-columns:1fr; min-height:0; padding-top:4rem } .franja { grid-template-columns:1fr } .franja div { gap:.75rem } .franja img { order:-1 } }
+@media (prefers-reduced-motion:reduce) { .franja img { transition:none } .franja:hover img { transform:none } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Telar</h1>
+  <p class="lema">Skills para que Claude diseñe interfaces web con una idea propia en cada proyecto. También en 3D.</p>
+  <pre>/plugin marketplace add s7ex-j/telar
+/plugin install telar@telar</pre>
+</header>
+<main>
+  <a class="franja" href="skills/shaders-particulas/assets/tela-viva.html"><div><h2>Una tela que cede bajo el cursor</h2><p>Hilos calculados en la GPU. Al cambiar de diseño se vuelve a tejer fila por fila. <strong>Abrir la tela</strong></p></div><img src="docs/capturas/tela-viva.jpg" width="1440" height="900" alt="Portada de un taller textil con un tejido de rombos rojos, azules y amarillos"></a>
+  <a class="franja" style="--f:#5b1730" href="skills/scroll-3d/assets/recorrido-salas.html"><div><h2>Un recorrido que camina con el scroll</h2><p>Cuatro salas unidas por arcos, con una parada para leer en cada una. <strong>Entrar a las salas</strong></p></div><img src="docs/capturas/recorrido-salas.jpg" width="1440" height="900" loading="lazy" alt="Sala naranja con una tinaja de barro y un arco que da a otras salas de color"></a>
+  <a class="franja" style="--f:#f4b41a;--t:#16130b" href="skills/escena-3d/assets/anillo-afiches.html"><div><h2>Doce afiches en un anillo</h2><p>Se gira con la mano, con flechas o con botones, y siempre se asienta en uno. <strong>Girar el anillo</strong></p></div><img src="docs/capturas/anillo-afiches.jpg" width="1440" height="900" loading="lazy" alt="Anillo de afiches de cine ilustrados sobre fondo amarillo"></a>
+  <a class="franja" style="--f:#0f3a36" href="skills/shaders-particulas/assets/grano-a-taza.html"><div><h2>Del grano a la taza en 34&nbsp;000 puntos</h2><p>Una nube que cambia de forma mientras se cuenta la historia. <strong>Ver el cambio</strong></p></div><img src="docs/capturas/grano-a-taza.jpg" width="1440" height="900" loading="lazy" alt="Taza de café con platillo y vapor formada por miles de puntos"></a>
+  <a class="franja" style="--f:#d9e4f5;--t:#0c1f3f" href="skills/movimiento-ui/assets/capas-interfaz.html"><div><h2>Una pantalla separada en capas</h2><p>3D hecho solo con CSS: el texto sigue siendo texto. <strong>Separar las capas</strong></p></div><img src="docs/capturas/capas-interfaz.jpg" width="1440" height="900" loading="lazy" alt="Pantalla de caja de un restaurante abierta en capas flotantes"></a>
+</main>
+</body>
+</html>

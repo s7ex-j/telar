@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anillo de afiches: una galería que se gira con la mano</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap">
+<style>
+:root { --fondo:#f4b41a; --tinta:#16130b }
+* { box-sizing:border-box; margin:0 }
+body { background:var(--fondo); color:var(--tinta); font:500 1rem/1.45 "Archivo",system-ui,sans-serif }
+.galeria { position:relative; height:100svh; min-height:34rem; overflow:hidden; display:grid; grid-template-rows:auto 1fr auto; padding:clamp(1.25rem,3vw,2.5rem) }
+canvas { position:absolute; inset:0; width:100%; height:100%; display:block; cursor:grab; touch-action:pan-y }
+canvas.agarrado { cursor:grabbing }
+.arriba,.abajo { position:relative; display:flex; justify-content:space-between; align-items:flex-start; gap:1.5rem; pointer-events:none }
+.abajo { align-items:flex-end; grid-row:3 }
+h1 { font-weight:900; font-stretch:62%; font-size:clamp(3rem,9vw,8rem); line-height:.82; letter-spacing:-.02em }
+.arriba p { max-width:26ch }
+.obra { min-height:4.75rem } .obra h2 { font-weight:800; font-stretch:80%; font-size:clamp(1.5rem,3vw,2.25rem); line-height:1.05 }
+.mandos { display:flex; gap:.5rem; pointer-events:auto }
+button { width:3.25rem; height:3.25rem; border:2px solid var(--tinta); border-radius:50%; background:transparent; color:inherit; cursor:pointer; display:grid; place-items:center }
+button:hover { background:var(--tinta); color:var(--fondo) } button:focus-visible,canvas:focus-visible { outline:3px solid var(--tinta); outline-offset:3px }
+.lista { display:none } .sin-3d .lista { display:block; position:relative } .sin-3d canvas,.sin-3d .mandos,.sin-3d .obra,.sin-3d .arriba p { display:none }
+@media (max-width:620px) { .arriba { flex-direction:column; gap:.75rem } }
+</style>
+</head>
+<body>
+<main class="galeria">
+  <canvas id="anillo" tabindex="0" role="group" aria-label="Anillo de afiches. Usa las flechas izquierda y derecha para girarlo." aria-describedby="nombre"></canvas>
+  <div class="arriba"><h1>Doce<br>noches</h1><p>Un afiche por función del ciclo de cine al aire libre. Arrastra para girar.</p></div>
+  <ol class="lista" id="lista"></ol>
+  <div class="abajo">
+    <div class="obra" aria-live="polite"><h2 id="nombre"></h2><p id="fecha"></p></div>
+    <div class="mandos">
+      <button type="button" id="antes" aria-label="Afiche anterior"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12.5 4 6.5 10l6 6"/></svg></button>
+      <button type="button" id="despues" aria-label="Afiche siguiente"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m7.5 4 6 6-6 6"/></svg></button>
+    </div>
+  </div>
+</main>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+/* escenario:inicio */
+/**
+ * Escenario: lo que toda escena web necesita y casi nadie escribe.
+ * Tamaño, densidad de píxeles adaptable, pausa fuera de pantalla,
+ * movimiento reducido, pérdida de contexto y limpieza.
+ *
+ * pintar({ t, dt, escena, camara, ancho, alto, reducido }) corre antes de cada cuadro.
+ * Devuelve null si no hay WebGL; en ese caso <html> recibe la clase "sin-3d".
+ */
+function crearEscenario({ lienzo, fov = 35, exposicion = 1, transparente = false, sombras = false, pintar, alMedir }) {
+  const raiz = document.documentElement;
+  let renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({ canvas: lienzo, antialias: true, alpha: transparente, powerPreference: 'high-performance' });
+  } catch {
+    raiz.classList.add('sin-3d');
+    return null;
+  }
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = exposicion;
+  renderer.shadowMap.enabled = sombras;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
+
+  const escena = new THREE.Scene();
+  const camara = new THREE.PerspectiveCamera(fov, 1, 0.1, 100);
+  const consulta = matchMedia('(prefers-reduced-motion: reduce)');
+  const tope = matchMedia('(pointer: coarse)').matches ? 1.5 : 2;
+  let densidad = Math.min(devicePixelRatio || 1, tope);
+  let ancho = 1, alto = 1, t = 0, antes = 0, id = 0, visible = true, lentos = 0, pendiente = false;
+
+  const cuadro = (dt = 0) => {
+    t += dt;
+    pintar?.({ t, dt, escena, camara, ancho, alto, reducido: consulta.matches });
+    renderer.render(escena, camara);
+  };
+  const medir = () => {
+    const caja = lienzo.getBoundingClientRect();
+    ancho = Math.max(1, caja.width); alto = Math.max(1, caja.height);
+    renderer.setPixelRatio(densidad);
+    renderer.setSize(ancho, alto, false);
+    camara.aspect = ancho / alto;
+    alMedir?.({ ancho, alto, camara });
+    camara.updateProjectionMatrix();
+    cuadro();
+  };
+  const ciclo = (ahora) => {
+    id = requestAnimationFrame(ciclo);
+    const real = Math.max(0, (ahora - antes) / 1000); // la marca del primer cuadro puede ser anterior al arranque
+    antes = ahora;
+    // Si el equipo no llega a ~40 cuadros por segundo de forma sostenida, baja la densidad.
+    lentos = real > 0.025 && real < 0.5 ? lentos + 1 : Math.max(0, lentos - 1);
+    if (lentos > 45 && densidad > 1) { densidad = Math.max(1, densidad - 0.25); lentos = 0; medir(); }
+    cuadro(Math.min(real, 0.05));
+  };
+  const decidir = () => {
+    cancelAnimationFrame(id); id = 0;
+    if (visible && !document.hidden && !consulta.matches) { antes = performance.now(); id = requestAnimationFrame(ciclo); }
+    else if (visible) cuadro();
+  };
+  /** Pide un cuadro suelto. Con movimiento reducido no hay ciclo: cada interacción pide el suyo. */
+  const pedir = () => {
+    if (id || pendiente) return;
+    pendiente = true;
+    requestAnimationFrame(() => { pendiente = false; cuadro(); });
+  };
+
+  const observaTamano = new ResizeObserver(medir);
+  const observaVista = new IntersectionObserver(([e]) => { visible = e.isIntersecting; decidir(); });
+  const perdido = (e) => { e.preventDefault(); cancelAnimationFrame(id); id = 0; };
+  const iniciar = () => {
+    observaTamano.observe(lienzo); observaVista.observe(lienzo);
+    document.addEventListener('visibilitychange', decidir);
+    consulta.addEventListener('change', decidir);
+    lienzo.addEventListener('webglcontextlost', perdido);
+    lienzo.addEventListener('webglcontextrestored', decidir);
+    medir(); decidir();
+  };
+  const destruir = () => {
+    cancelAnimationFrame(id);
+    observaTamano.disconnect(); observaVista.disconnect();
+    document.removeEventListener('visibilitychange', decidir);
+    consulta.removeEventListener('change', decidir);
+    lienzo.removeEventListener('webglcontextlost', perdido);
+    lienzo.removeEventListener('webglcontextrestored', decidir);
+    escena.traverse((o) => {
+      o.geometry?.dispose();
+      for (const m of [o.material].flat().filter(Boolean)) {
+        for (const v of Object.values(m)) if (v?.isTexture) v.dispose();
+        m.dispose();
+      }
+    });
+    renderer.dispose();
+  };
+  const api = { renderer, escena, camara, consulta, iniciar, pedir, cuadro, destruir };
+  lienzo.escenario = api;
+  return api;
+}
+/* escenario:fin */
+
+const obras = [
+  ['La azotea', '9 de enero'], ['Marea baja', '16 de enero'], ['El último tranvía', '23 de enero'], ['Sal y ceniza', '30 de enero'],
+  ['Domingo en la radio', '6 de febrero'], ['Neblina', '13 de febrero'], ['Tres llaves', '20 de febrero'], ['Cometa', '27 de febrero'],
+  ['La vecina del nueve', '6 de marzo'], ['Aguacero', '13 de marzo'], ['Polvo de estadio', '20 de marzo'], ['Buenas noches', '27 de marzo'],
+];
+document.getElementById('lista').innerHTML = obras.map(([n, f]) => `<li>${n}, ${f}</li>`).join('');
+
+// Afiches dibujados en canvas. En tu proyecto, reemplaza por TextureLoader con imágenes propias.
+const T = { r:'#d7261e', a:'#1a3fa8', n:'#16130b', b:'#fbf4e4', s:'#f59bb0', v:'#0f7a53', o:'#f4b41a' };
+const dibujos = [
+  (c,W,H)=>{ fondo(c,T.a); c.fillStyle=T.s; circ(c,W*.68,H*.27,W*.2); c.fillStyle=T.n; for(let i=0;i<6;i++) c.fillRect(i*W/6,H*(.62-((i*37)%5)*.05),W/6+1,H); c.fillStyle=T.o; for(let i=0;i<9;i++) c.fillRect(W*(.05+.108*i),H*(.68+((i*53)%4)*.05),W*.045,H*.028); },
+  (c,W,H)=>{ fondo(c,T.b); for(let i=0;i<11;i++){ c.fillStyle=i%2?T.a:T.v; c.beginPath(); const y=H*(.3+i*.055); c.moveTo(0,y); for(let x=0;x<=W;x+=8) c.lineTo(x,y+Math.sin(x/W*6+i*.8)*H*.02*(1+i*.15)); c.lineTo(W,H); c.lineTo(0,H); c.fill(); } c.fillStyle=T.r; circ(c,W*.32,H*.19,W*.13); },
+  (c,W,H)=>{ fondo(c,T.r); c.strokeStyle=T.b; c.lineWidth=W*.028; for(const k of [-1,1]){ c.beginPath(); c.moveTo(W*(.5+k*.45),H); c.lineTo(W*(.5+k*.03),H*.32); c.stroke(); } for(let i=0;i<12;i++){ const p=(i/12)**2, y=H*(.34+p*.66), w=W*(.05+p*.95); c.lineWidth=2+p*20; c.beginPath(); c.moveTo(W/2-w/2,y); c.lineTo(W/2+w/2,y); c.stroke(); } c.fillStyle=T.r; c.fillRect(0,H*.86,W,H); c.fillStyle=T.n; c.fillRect(W*.36,H*.1,W*.28,H*.24); c.fillStyle=T.o; circ(c,W*.43,H*.29,W*.028); circ(c,W*.57,H*.29,W*.028); c.fillRect(W*.4,H*.13,W*.2,H*.09); },
+  (c,W,H)=>{ fondo(c,T.n); c.fillStyle=T.b; tri(c,W*.02,H*.8,W*.5,H*.16,W*.98,H*.8); c.fillStyle='#b9b2a4'; tri(c,W*.5,H*.16,W*.98,H*.8,W*.42,H*.8); },
+  (c,W,H)=>{ fondo(c,T.s); c.strokeStyle=T.r; c.lineWidth=W*.032; for(let i=1;i<9;i++){ c.beginPath(); c.arc(W*.5,H*.78,i*W*.105,Math.PI,0); c.stroke(); } c.fillStyle=T.n; c.fillRect(W*.24,H*.72,W*.52,H*.12); c.fillStyle=T.o; circ(c,W*.36,H*.78,W*.035); },
+  (c,W,H)=>{ fondo(c,'#7d8da8'); for(let i=0;i<16;i++){ c.fillStyle=`rgba(251,244,228,${.05+i*.03})`; c.fillRect(0,H*(.2+i*.045),W,H*.028); } c.fillStyle=T.n; c.fillRect(W*.47,H*.3,W*.06,H*.45); circ(c,W*.5,H*.27,W*.07); },
+  (c,W,H)=>{ fondo(c,T.v); [[.24,T.o],[.5,T.b],[.76,T.s]].forEach(([x,k],i)=>{ c.fillStyle=k; const y=H*(.24+i*.03); circ(c,W*x,y,W*.105); c.fillRect(W*(x-.022),y,W*.044,H*.45); c.fillRect(W*x,y+H*.33,W*.09,H*.035); c.fillRect(W*x,y+H*.4,W*.065,H*.035); c.fillStyle=T.v; circ(c,W*x,y,W*.045); }); },
+  (c,W,H)=>{ fondo(c,T.n); for(let i=0;i<9;i++){ c.strokeStyle=[T.r,T.o,T.b][i%3]; c.lineWidth=W*.026; c.beginPath(); c.moveTo(W*.72-i*7,H*.2+i*11); c.quadraticCurveTo(W*.3,H*(.4+i*.03),-10,H*(.55+i*.045)); c.stroke(); } c.fillStyle=T.b; circ(c,W*.73,H*.22,W*.1); },
+  (c,W,H)=>{ fondo(c,T.o); for(let y=0;y<5;y++) for(let x=0;x<4;x++){ c.fillStyle=(y===2&&x===1)?T.r:T.n; c.fillRect(W*(.09+x*.215),H*(.08+y*.145),W*.17,H*.11); if(y===2&&x===1){ c.fillStyle=T.b; circ(c,W*(.09+x*.215+.085),H*(.08+y*.145+.05),W*.04); } } },
+  (c,W,H)=>{ fondo(c,T.a); c.strokeStyle=T.b; c.lineWidth=5; for(let i=0;i<70;i++){ const x=(i*97)%W, y=((i*211)%(H*.75)); c.beginPath(); c.moveTo(x,y); c.lineTo(x-14,y+54); c.stroke(); } c.fillStyle=T.r; c.beginPath(); c.arc(W*.5,H*.62,W*.3,Math.PI,0); c.fill(); c.fillStyle=T.n; c.fillRect(W*.485,H*.62,W*.03,H*.17); },
+  (c,W,H)=>{ fondo(c,T.v); c.strokeStyle=T.b; c.lineWidth=7; c.strokeRect(W*.09,H*.07,W*.82,H*.72); c.beginPath(); c.moveTo(W*.09,H*.43); c.lineTo(W*.91,H*.43); c.stroke(); c.beginPath(); c.arc(W*.5,H*.43,W*.17,0,7); c.stroke(); c.fillStyle=T.o; circ(c,W*.66,H*.27,W*.075); },
+  (c,W,H)=>{ fondo(c,T.r); c.fillStyle=T.b; circ(c,W*.5,H*.42,W*.36); c.fillStyle=T.r; circ(c,W*.63,H*.36,W*.31); c.fillStyle=T.b; circ(c,W*.7,H*.33,W*.025); circ(c,W*.8,H*.45,W*.018); },
+];
+function fondo(c,k){ c.fillStyle=k; c.fillRect(0,0,c.canvas.width,c.canvas.height); }
+function circ(c,x,y,r){ c.beginPath(); c.arc(x,y,r,0,7); c.fill(); }
+function tri(c,...p){ c.beginPath(); c.moveTo(p[0],p[1]); c.lineTo(p[2],p[3]); c.lineTo(p[4],p[5]); c.fill(); }
+const claros = new Set([1, 8]);
+function afiche(i, max) {
+  const W = 512, H = 720, lz = Object.assign(document.createElement('canvas'), { width: W, height: H }), c = lz.getContext('2d');
+  dibujos[i](c, W, H);
+  c.fillStyle = [T.o, T.b, T.b, T.o, T.n, T.n, T.b, T.o, T.n, T.b, T.b, T.b][i];
+  c.font = '800 50px Archivo, "Arial Narrow", sans-serif'; c.textBaseline = 'alphabetic';
+  const palabras = obras[i][0].split(' '), lineas = ['']; // parte en líneas
+  for (const p of palabras) { const l = lineas.at(-1); if (l && c.measureText(`${l} ${p}`).width > W - 70) lineas.push(p); else lineas[lineas.length - 1] = l ? `${l} ${p}` : p; }
+  lineas.forEach((l, k) => c.fillText(l, 34, H - 38 - (lineas.length - 1 - k) * 50));
+  const tx = new THREE.CanvasTexture(lz); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = max; return tx;
+}
+
+const N = obras.length, R = 3.5, PASO = Math.PI * 2 / N, ALTO = 2.16, ABRE = 1.54 / R;
+const anillo = new THREE.Group(), eje = new THREE.Group(); eje.add(anillo);
+let giro = 0, meta = 0, vel = 0, agarre = null, frente = -1, llegada = 0;
+
+const nombre = document.getElementById('nombre'), fecha = document.getElementById('fecha');
+const mod = (a, n) => ((a % n) + n) % n;
+function anunciar() {
+  const i = mod(Math.round(-giro / PASO), N);
+  if (i !== frente) { frente = i; [nombre.textContent, fecha.textContent] = obras[i]; }
+}
+const e = crearEscenario({
+  lienzo: document.getElementById('anillo'), fov: 30, transparente: true,
+  alMedir({ ancho, alto, camara }) {
+    const a = ancho / alto;
+    camara.position.set(0, 1.5, a < .8 ? 17 : a < 1.3 ? 14.5 : 12.4); camara.lookAt(0, a < .8 ? .1 : .3, 0);
+    eje.position.x = a < 1.3 ? 0 : .55;
+    eje.rotation.z = a < .8 ? -.06 : -.13;
+  },
+  pintar({ dt, t, reducido }) {
+    if (!agarre) {
+      vel *= Math.exp(-dt * 2.6); meta += vel * dt;
+      if (Math.abs(vel) < .25) meta += (Math.round(meta / PASO) * PASO - meta) * (1 - Math.exp(-dt * 5)); // se asienta en un afiche
+    }
+    giro = reducido ? meta : giro + (meta - giro) * (1 - Math.exp(-dt * 11));
+    llegada = reducido ? 1 : Math.min(1, llegada + dt / 1.5);
+    const k = 1 - (1 - llegada) ** 4;
+    anillo.rotation.y = giro - (1 - k) * 2.4;
+    for (const [i, m] of anillo.children.entries()) { // el de adelante se adelanta
+      const d = Math.abs(mod(i * PASO + giro + Math.PI, Math.PI * 2) - Math.PI), f = Math.max(0, 1 - d / PASO);
+      const s = f * f * (3 - 2 * f), a = i * PASO;
+      m.position.set(Math.sin(a) * s * .75, (1 - k) * (i % 2 ? 2 : -2) + (reducido ? 0 : Math.sin(t * .8 + i) * .02), Math.cos(a) * s * .75);
+    }
+    anunciar();
+  },
+});
+if (e) {
+  await Promise.race([document.fonts.load('800 50px Archivo').catch(() => {}), new Promise((r) => setTimeout(r, 1200))]);
+  const max = e.renderer.capabilities.getMaxAnisotropy();
+  e.renderer.toneMapping = THREE.NoToneMapping; // los afiches conservan su color exacto
+  obras.forEach((_, i) => {
+    const g = new THREE.CylinderGeometry(R, R, ALTO, 24, 1, true, -ABRE / 2, ABRE), m = new THREE.Group();
+    m.add(new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: afiche(i, max) })), new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: claros.has(i) ? '#d99a0c' : '#c98c06', side: THREE.BackSide })));
+    m.children.forEach((c) => { c.rotation.y = i * PASO; });
+    anillo.add(m);
+  });
+  e.escena.add(eje);
+  const lz = e.renderer.domElement;
+  const mover = (n) => { vel = 0; meta = (Math.round(meta / PASO) + n) * PASO; e.pedir(); };
+  lz.addEventListener('pointerdown', (ev) => { agarre = { x: ev.clientX, t: ev.timeStamp }; vel = 0; lz.setPointerCapture(ev.pointerId); lz.classList.add('agarrado'); });
+  lz.addEventListener('pointermove', (ev) => {
+    if (!agarre) return;
+    const d = (ev.clientX - agarre.x) / lz.clientWidth * 3.4, s = Math.max(.008, (ev.timeStamp - agarre.t) / 1000);
+    meta += d; vel = vel * .6 + d / s * .4; agarre = { x: ev.clientX, t: ev.timeStamp }; e.pedir();
+  });
+  const soltar = () => { if (!agarre) return; agarre = null; lz.classList.remove('agarrado'); if (e.consulta.matches) mover(0); };
+  lz.addEventListener('pointerup', soltar); lz.addEventListener('pointercancel', soltar);
+  lz.addEventListener('keydown', (ev) => { const n = { ArrowLeft: 1, ArrowRight: -1 }[ev.key]; if (n) { ev.preventDefault(); mover(n); } });
+  document.getElementById('antes').addEventListener('click', () => mover(1));
+  document.getElementById('despues').addEventListener('click', () => mover(-1));
+  e.iniciar();
+}
+</script>
+</body>
+</html>

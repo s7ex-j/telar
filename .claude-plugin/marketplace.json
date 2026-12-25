@@ -1,0 +1,8 @@
+{
+  "name": "telar",
+  "description": "Telar: diseño de interfaces web y escenas 3D para Claude.",
+  "owner": { "name": "Jharol André Vilca Ramos", "url": "https://github.com/s7ex-j" },
+  "plugins": [
+    { "name": "telar", "source": "./", "description": "Nueve skills de diseño web, cinco plantillas interactivas y un revisor automático." }
+  ]
+}

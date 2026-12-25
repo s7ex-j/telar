@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tela viva: un tejido que responde al cursor</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,100..900&family=Instrument+Sans:wght@400..700&display=swap">
+<style>
+:root { --anil:#1b2558; --lana:#e9e6ee; --qolle:#f0ae1c; --tenue:#b9bfe0; }
+* { box-sizing:border-box; margin:0 }
+[hidden] { display:none!important }
+body { background:var(--anil); color:var(--lana); font:400 1.0625rem/1.55 "Instrument Sans",system-ui,sans-serif }
+.portada { position:relative; min-height:100svh; display:grid; grid-template-columns:minmax(0,5fr) minmax(0,7fr); overflow:hidden }
+.texto { position:relative; z-index:1; align-self:end; padding:clamp(1.5rem,5vw,5rem); padding-right:0; pointer-events:none }
+.texto > * { pointer-events:auto }
+h1 { font:800 clamp(2.25rem,4.6vw,5rem)/.95 "Anybody",system-ui,sans-serif; font-stretch:125%; text-wrap:balance; letter-spacing:-.02em }
+p { max-width:34ch; margin-top:1.5rem; color:var(--tenue) }
+.acciones { display:flex; flex-wrap:wrap; gap:.75rem; margin-top:2rem }
+.boton { font:600 1rem/1 "Instrument Sans",system-ui,sans-serif; min-height:3rem; padding:0 1.35rem; border:2px solid var(--qolle); border-radius:2px; background:var(--qolle); color:#1a1503; text-decoration:none; display:inline-flex; align-items:center; cursor:pointer }
+.boton.segundo { background:transparent; color:var(--lana); border-color:#6d78b8 }
+.boton:hover { background:#ffc74a; border-color:#ffc74a } .boton.segundo:hover { background:#2a3672; border-color:var(--lana) }
+.boton:active { transform:translateY(1px) }
+.boton:focus-visible { outline:3px solid var(--lana); outline-offset:3px }
+canvas { position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:pan-y }
+.sin-3d canvas { display:none }
+.sin-3d .portada { background:repeating-linear-gradient(90deg,#a3143f 0 18px,#1b2558 18px 30px,#f0ae1c 30px 34px) right/45% 100% no-repeat }
+@media (max-width:760px) {
+  .portada { display:flex; align-items:flex-end }
+  .texto { width:100%; padding:7rem 1.5rem 2rem; background:linear-gradient(transparent,var(--anil) 7rem) }
+}
+</style>
+</head>
+<body>
+<main class="portada">
+  <canvas id="tela" aria-hidden="true"></canvas>
+  <div class="texto">
+    <h1>Aprende a tejer en telar de cintura</h1>
+    <p>Seis sábados, ocho personas por grupo. Terminas con una pieza tuya y sabes montar la siguiente.</p>
+    <div class="acciones">
+      <a class="boton" href="#reservar">Reservar un lugar</a>
+      <button class="boton segundo" id="otro" type="button">Tejer otro diseño</button>
+    </div>
+  </div>
+</main>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+/* escenario:inicio */
+/**
+ * Escenario: lo que toda escena web necesita y casi nadie escribe.
+ * Tamaño, densidad de píxeles adaptable, pausa fuera de pantalla,
+ * movimiento reducido, pérdida de contexto y limpieza.
+ *
+ * pintar({ t, dt, escena, camara, ancho, alto, reducido }) corre antes de cada cuadro.
+ * Devuelve null si no hay WebGL; en ese caso <html> recibe la clase "sin-3d".
+ */
+function crearEscenario({ lienzo, fov = 35, exposicion = 1, transparente = false, sombras = false, pintar, alMedir }) {
+  const raiz = document.documentElement;
+  let renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({ canvas: lienzo, antialias: true, alpha: transparente, powerPreference: 'high-performance' });
+  } catch {
+    raiz.classList.add('sin-3d');
+    return null;
+  }
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = exposicion;
+  renderer.shadowMap.enabled = sombras;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
+
+  const escena = new THREE.Scene();
+  const camara = new THREE.PerspectiveCamera(fov, 1, 0.1, 100);
+  const consulta = matchMedia('(prefers-reduced-motion: reduce)');
+  const tope = matchMedia('(pointer: coarse)').matches ? 1.5 : 2;
+  let densidad = Math.min(devicePixelRatio || 1, tope);
+  let ancho = 1, alto = 1, t = 0, antes = 0, id = 0, visible = true, lentos = 0, pendiente = false;
+
+  const cuadro = (dt = 0) => {
+    t += dt;
+    pintar?.({ t, dt, escena, camara, ancho, alto, reducido: consulta.matches });
+    renderer.render(escena, camara);
+  };
+  const medir = () => {
+    const caja = lienzo.getBoundingClientRect();
+    ancho = Math.max(1, caja.width); alto = Math.max(1, caja.height);
+    renderer.setPixelRatio(densidad);
+    renderer.setSize(ancho, alto, false);
+    camara.aspect = ancho / alto;
+    alMedir?.({ ancho, alto, camara });
+    camara.updateProjectionMatrix();
+    cuadro();
+  };
+  const ciclo = (ahora) => {
+    id = requestAnimationFrame(ciclo);
+    const real = Math.max(0, (ahora - antes) / 1000); // la marca del primer cuadro puede ser anterior al arranque
+    antes = ahora;
+    // Si el equipo no llega a ~40 cuadros por segundo de forma sostenida, baja la densidad.
+    lentos = real > 0.025 && real < 0.5 ? lentos + 1 : Math.max(0, lentos - 1);
+    if (lentos > 45 && densidad > 1) { densidad = Math.max(1, densidad - 0.25); lentos = 0; medir(); }
+    cuadro(Math.min(real, 0.05));
+  };
+  const decidir = () => {
+    cancelAnimationFrame(id); id = 0;
+    if (visible && !document.hidden && !consulta.matches) { antes = performance.now(); id = requestAnimationFrame(ciclo); }
+    else if (visible) cuadro();
+  };
+  /** Pide un cuadro suelto. Con movimiento reducido no hay ciclo: cada interacción pide el suyo. */
+  const pedir = () => {
+    if (id || pendiente) return;
+    pendiente = true;
+    requestAnimationFrame(() => { pendiente = false; cuadro(); });
+  };
+
+  const observaTamano = new ResizeObserver(medir);
+  const observaVista = new IntersectionObserver(([e]) => { visible = e.isIntersecting; decidir(); });
+  const perdido = (e) => { e.preventDefault(); cancelAnimationFrame(id); id = 0; };
+  const iniciar = () => {
+    observaTamano.observe(lienzo); observaVista.observe(lienzo);
+    document.addEventListener('visibilitychange', decidir);
+    consulta.addEventListener('change', decidir);
+    lienzo.addEventListener('webglcontextlost', perdido);
+    lienzo.addEventListener('webglcontextrestored', decidir);
+    medir(); decidir();
+  };
+  const destruir = () => {
+    cancelAnimationFrame(id);
+    observaTamano.disconnect(); observaVista.disconnect();
+    document.removeEventListener('visibilitychange', decidir);
+    consulta.removeEventListener('change', decidir);
+    lienzo.removeEventListener('webglcontextlost', perdido);
+    lienzo.removeEventListener('webglcontextrestored', decidir);
+    escena.traverse((o) => {
+      o.geometry?.dispose();
+      for (const m of [o.material].flat().filter(Boolean)) {
+        for (const v of Object.values(m)) if (v?.isTexture) v.dispose();
+        m.dispose();
+      }
+    });
+    renderer.dispose();
+  };
+  const api = { renderer, escena, camara, consulta, iniciar, pedir, cuadro, destruir };
+  lienzo.escenario = api;
+  return api;
+}
+/* escenario:fin */
+
+// 1. El diseño es una cuadrícula: un píxel por cruce de hilos. Cambia estas funciones y cambia la tela.
+const HILOS = 132, PASADAS = 176;
+const C = { grana:'#a8123f', anil:'#22307a', qolle:'#f0ae1c', lana:'#ece6dc', noche:'#17122a', chilca:'#4f7a3a' };
+const rombo = (x, y, n) => Math.abs(((x % n) + n) % n - n / 2) + Math.abs(((y % n) + n) % n - n / 2);
+const disenos = [
+  (x, y) => { // rombos escalonados entre franjas
+    const c = x - HILOS / 2, a = Math.abs(c);
+    if (a > 61) return C.noche;
+    if (a > 52) return a % 4 < 2 ? C.qolle : C.grana;
+    if (a > 48) return C.lana;
+    if (a > 26) { const d = Math.floor(rombo(a - 26, y, 22) / 2); return d < 2 ? C.qolle : d < 4 ? C.noche : d < 6 ? C.lana : C.grana; }
+    if (a > 23) return C.noche;
+    const d = Math.floor(rombo(c + 23, y, 46) / 3);
+    return d < 1 ? C.lana : d < 3 ? C.grana : d < 4 ? C.qolle : d < 6 ? C.anil : d < 7 ? C.lana : d < 11 ? C.grana : C.noche;
+  },
+  (x, y) => { // escaleras en diagonal
+    const p = Math.floor(x / 6), q = Math.floor(y / 6), k = (p + q) % 8, borde = x < 6 || x > HILOS - 7;
+    if (borde) return C.lana;
+    return k < 2 ? C.qolle : k === 2 ? C.noche : k < 5 ? C.chilca : k === 5 ? C.noche : (p - q + 80) % 4 === 0 ? C.lana : C.anil;
+  },
+  (x, y) => { // franjas llanas con una banda de peines
+    const f = x % 44;
+    if (f < 4) return C.lana; if (f < 7) return C.noche; if (f < 18) return C.grana;
+    if (f < 30) { const e = Math.floor(y / 4) % 6; return f - 18 < 2 + e * 2 ? C.qolle : C.noche; }
+    return f < 41 ? C.grana : C.noche;
+  },
+];
+function tejer(diseno) {
+  const datos = new Uint8Array(HILOS * PASADAS * 4), color = new THREE.Color();
+  for (let y = 0; y < PASADAS; y++) for (let x = 0; x < HILOS; x++) {
+    color.set(diseno(x, y)); // set() pasa a lineal
+    const i = (y * HILOS + x) * 4;
+    datos[i] = Math.sqrt(color.r) * 255; datos[i + 1] = Math.sqrt(color.g) * 255; datos[i + 2] = Math.sqrt(color.b) * 255; datos[i + 3] = 255;
+  }
+  const tx = new THREE.DataTexture(datos, HILOS, PASADAS);
+  tx.needsUpdate = true;
+  return tx;
+}
+const texturas = disenos.map(tejer);
+
+const u = {
+  uA: { value: texturas[0] }, uB: { value: texturas[1] }, uAvance: { value: 0 },
+  uT: { value: 0 }, uDedo: { value: new THREE.Vector2(9, 9) }, uFuerza: { value: 0 },
+  uMalla: { value: new THREE.Vector2(HILOS, PASADAS) },
+};
+const material = new THREE.ShaderMaterial({
+  uniforms: u, side: THREE.DoubleSide,
+  vertexShader: /* glsl */`
+    uniform float uT, uFuerza; uniform vec2 uDedo;
+    varying vec2 vUv; varying vec3 vN, vP; varying float vAlto;
+    float alto(vec2 p) {
+      float suelto = smoothstep(2.4, -2.6, p.y);           // arriba cuelga firme, abajo se mueve
+      float h = sin(p.x * 1.9 + p.y * .35 + uT * .55) * .17 * (.35 + suelto);
+      h += sin(p.x * 3.7 - p.y * .9 - uT * .8) * .055 * suelto;
+      h += sin(p.y * 1.3 + uT * .4) * .07 * suelto;
+      float d = distance(p, uDedo);
+      h -= uFuerza * .62 * exp(-d * d * 2.1);
+      h += uFuerza * .10 * sin(d * 7. - uT * 5.) * exp(-d * 1.1);
+      return h;
+    }
+    void main() {
+      vUv = uv; vec2 p = position.xy; const float e = .02;
+      float h = alto(p);
+      vec3 n = normalize(vec3(h - alto(p + vec2(e, 0.)), h - alto(p + vec2(0., e)), e));
+      vAlto = h; vN = normalMatrix * n;
+      vec4 m = modelViewMatrix * vec4(p, h, 1.);
+      vP = m.xyz; gl_Position = projectionMatrix * m;
+    }`,
+  fragmentShader: /* glsl */`
+    uniform sampler2D uA, uB; uniform vec2 uMalla; uniform float uAvance;
+    varying vec2 vUv; varying vec3 vN, vP; varying float vAlto;
+    float azar(vec2 p) { return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5453); }
+    void main() {
+      vec2 g = vUv * uMalla, celda = floor(g), f = fract(g);
+      float flecos = step(vUv.y, .055);
+      // Tejido llano: en cada cruce manda el hilo vertical o el horizontal.
+      float arriba = mod(celda.x + celda.y, 2.);
+      vec2 q = f * 2. - 1.;
+      float cruz = mix(q.y, q.x, arriba), largo = mix(q.x, q.y, arriba);
+      if (flecos > .5) { cruz = fract(g.x * .5) * 2. - 1.; largo = 0.; if (abs(cruz) > .62 || vUv.y < .055 * azar(vec2(floor(g.x * .5), 3.)) * .5) discard; }
+      float lejos = smoothstep(.35, 1.1, max(fwidth(g.x), fwidth(g.y))); // hilos menores que un píxel: se funden
+      float perfil = sqrt(max(0., 1. - cruz * cruz * .92)) * (1. - .28 * largo * largo);
+      vec3 inclina = mix(vec3(q.x * .35, cruz, 0.), vec3(cruz, q.y * .35, 0.), arriba);
+      if (flecos > .5) inclina = vec3(cruz, 0., 0.);
+      vec3 n = normalize(vN * (gl_FrontFacing ? 1. : -1.) + inclina * .55 * (1. - lejos));
+
+      vec2 centro = (celda + .5) / uMalla;
+      vec3 a = texture2D(uA, centro).rgb, b = texture2D(uB, centro).rgb;
+      float pasada = 1. - centro.y;                        // se vuelve a tejer de arriba abajo
+      float listo = step(pasada + azar(vec2(celda.y, 1.)) * .012, uAvance * 1.03);
+      vec3 col = mix(a, b, listo); col *= col;
+      float filo = (1. - smoothstep(0., .02, abs(pasada - uAvance * 1.03))) * step(.001, uAvance) * step(uAvance, .995);
+      col = mix(col, vec3(1., .8, .35), filo * .85);
+      col *= .86 + .28 * azar(celda + arriba * 7.);        // la lana teñida a mano nunca es pareja
+
+      vec3 luz = normalize(vec3(-.55, .65, .75)), v = normalize(-vP);
+      float dif = max(0., dot(n, luz)), envuelve = dot(n, luz) * .5 + .5;
+      float pelusa = pow(1. - max(0., dot(n, v)), 3.);
+      vec3 s = col * (.16 + .30 * envuelve + 1.05 * dif) * mix(.35 + .65 * perfil, .8, lejos);
+      s += col * pelusa * .5 + vec3(.04, .05, .10) * pelusa;
+      s *= smoothstep(-.75, .25, vAlto) * .55 + .5;
+      gl_FragColor = vec4(s, 1.);
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+    }`,
+});
+const tela = new THREE.Mesh(new THREE.PlaneGeometry(4.5, 6, 150, 200), material);
+
+const dedo = new THREE.Vector2(9, 9), rayo = new THREE.Raycaster(), plano = new THREE.Plane(), punto = new THREE.Vector3(), normal = new THREE.Vector3();
+let presion = 0, tejiendo = false, actual = 0;
+
+const e = crearEscenario({
+  lienzo: document.getElementById('tela'), fov: 32, transparente: true, exposicion: 1.25,
+  alMedir({ ancho, alto, camara }) {
+    const angosto = ancho < 760;
+    camara.position.set(0, 0, 9.2);
+    tela.position.set(angosto ? .1 : Math.min(2.5, ancho / alto * 1.32), angosto ? 2.35 : .5, 0);
+    tela.rotation.set(-.12, angosto ? -.25 : -.42, .05);
+    tela.scale.setScalar(angosto ? .66 : .87);
+  },
+  pintar({ dt, t, reducido }) {
+    u.uT.value = reducido ? 2 : t;
+    u.uDedo.value.lerp(dedo, 1 - Math.exp(-dt * 9));
+    presion *= Math.exp(-dt * .9);
+    u.uFuerza.value += (presion - u.uFuerza.value) * (1 - Math.exp(-dt * 5));
+    if (tejiendo) {
+      u.uAvance.value = reducido ? 1 : Math.min(1, u.uAvance.value + dt / 1.6);
+      if (u.uAvance.value === 1) { u.uA.value = u.uB.value; u.uAvance.value = 0; tejiendo = false; }
+    }
+  },
+});
+if (e) {
+  e.escena.add(tela);
+  document.querySelector('.portada').addEventListener('pointermove', (ev) => {
+    if (e.consulta.matches) return;
+    const r = e.renderer.domElement.getBoundingClientRect();
+    rayo.setFromCamera({ x: (ev.clientX - r.left) / r.width * 2 - 1, y: 1 - (ev.clientY - r.top) / r.height * 2 }, e.camara);
+    tela.updateMatrixWorld();
+    plano.setFromNormalAndCoplanarPoint(normal.set(0, 0, 1).transformDirection(tela.matrixWorld), tela.position);
+    if (!rayo.ray.intersectPlane(plano, punto)) return;
+    tela.worldToLocal(punto);
+    if (u.uDedo.value.x > 8) u.uDedo.value.set(punto.x, punto.y);
+    dedo.set(punto.x, punto.y);
+    presion = Math.min(1, presion + Math.hypot(ev.movementX, ev.movementY) * .012);
+  });
+  document.getElementById('otro').addEventListener('click', () => {
+    if (tejiendo) return;
+    actual = (actual + 1) % texturas.length;
+    u.uB.value = texturas[actual]; u.uAvance.value = 0; tejiendo = true; e.pedir();
+  });
+  e.iniciar();
+} else document.getElementById('otro').hidden = true;
+</script>
+</body>
+</html>

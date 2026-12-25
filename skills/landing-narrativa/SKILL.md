@@ -1,0 +1,65 @@
+---
+name: landing-narrativa
+description: This skill should be used when building or improving a landing page, hero, home page, portfolio, campaign or product story - "hazme una landing", "mejora el hero", "página para mi negocio", "portafolio", "página de lanzamiento", "one-page", "landing page", "hero section". Covers argument order, section variety, copy and calls to action.
+---
+
+# Landing narrativa
+
+Construir páginas que llevan a alguien de "¿qué es esto?" a "lo quiero", con contenido específico.
+
+## Ordenar el argumento antes que las secciones
+
+Responder en una frase cada una:
+
+1. ¿Qué es y para quién?
+2. ¿Qué cambia para esa persona?
+3. ¿Por qué creerlo? (demostración, dato real, proceso, persona)
+4. ¿Qué la frena? (precio, tiempo, riesgo, confianza)
+5. ¿Qué hace ahora?
+
+Cada respuesta puede ser una sección, dos o media. Eliminar las que no respondan nada.
+
+## Primera pantalla
+
+Mostrar lo más característico del tema, no hablar de ello. Según el caso:
+
+- **El producto funcionando:** una demo que se puede tocar.
+- **El material:** una foto grande, una textura, un objeto 3D.
+- **La frase:** solo si es tan buena que no necesita imagen.
+- **El resultado:** el antes y después, la pieza terminada.
+
+En 390 px y en 1440 px deben verse completos el titular, la acción y una parte del protagonista.
+
+## Dar a cada sección su propia forma
+
+Decidir la forma por el contenido:
+
+| Contenido | Formas posibles |
+|---|---|
+| Proceso | Secuencia numerada, línea que avanza, fotos en orden |
+| Comparación | Tabla, dos columnas enfrentadas, control deslizante |
+| Una prueba fuerte | Cita a pantalla completa, una cifra explicada |
+| Muchas piezas | Retícula desigual, lista larga con vista previa, anillo 3D |
+| Detalles técnicos | Lista de definiciones, ficha |
+| Objeciones | Preguntas con respuesta directa |
+
+No repetir la misma estructura dos veces seguidas. Texto a un lado e imagen al otro, alternando, cuenta como repetir.
+
+## Escribir
+
+- Titular: algo que solo este negocio puede decir. "Pan de masa madre, listo a las 6" supera a "Calidad en cada bocado".
+- Nombres, medidas, horarios y precios en lugar de adjetivos.
+- Botones con verbo y objeto: "Reservar una mesa". La misma acción conserva su nombre en toda la página.
+- No inventar testimonios, clientes, premios ni cifras. Si faltan, dejar un espacio marcado y avisar.
+- Leer en voz alta. Quitar lo que nadie diría.
+
+## Movimiento
+
+Elegir un momento protagonista y dejar quieto lo demás. Para cámara con scroll usar `scroll-3d`; para texto y capas, `movimiento-ui`. El contenido no espera a la animación: se lee aunque el script no cargue.
+
+## Antes de cerrar
+
+- Leer solo los titulares en orden: deben contar el argumento.
+- Probar con el texto real más largo.
+- Peso: imagen principal con dimensiones declaradas y `fetchpriority="high"`; las demás con `loading="lazy"`.
+- Título, descripción, imagen para compartir e icono propios.
