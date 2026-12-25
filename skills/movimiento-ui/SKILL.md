@@ -64,4 +64,4 @@ Copiar y adaptar `assets/capas-interfaz.html`: una pantalla que se separa en cap
 
 - Bajo `prefers-reduced-motion: reduce`, cambiar recorridos por cortes o fundidos cortos. Conservar los cambios de color.
 - Dejar siempre el estado final visible. Nada queda en `opacity: 0`.
-- Lo que se mueve solo más de 5 segundos lleva un botón de pausa para todos.
+- Lo que se mueve solo más de 5 segundos se detiene por su cuenta o lleva un botón de pausa. Vale para todos, no solo con movimiento reducido.

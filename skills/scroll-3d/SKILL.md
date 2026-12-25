@@ -63,3 +63,4 @@ En ligero, dos luces acompañan a la cámara: una en la sala actual y otra en la
 - Sin WebGL: las secciones se leen completas sobre un color.
 - Probar con rueda, panel táctil, dedo, barra de desplazamiento y tecla Fin.
 - Luces y sombras calculadas una vez si solo se mueve la cámara.
+- Antes de publicar, empaquetar como indica `escena-3d`.

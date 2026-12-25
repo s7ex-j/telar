@@ -1,5 +1,17 @@
 # Cambios
 
+## 0.3.0 (24 de diciembre de 2026)
+
+Resultado de una auditoría completa.
+
+- **Carga:** three.js se descarga después de la página, y no se descarga sin GPU o con ahorro de datos. `empaquetar.mjs` reduce la escena publicada a unos 140 KB.
+- **Movimiento:** las escenas descansan tras unos segundos sin actividad.
+- **Revisor:** entiende JSX con llaves anidadas, mide contraste en `oklch`, `rgb` y `hsl`, y ya no acusa a páginas con modo oscuro. Cuatro reglas nuevas.
+- **`mirar.mjs`:** captura la página y mide desbordes, áreas de toque y errores.
+- **Landings:** seis formas de sección y guía para publicar.
+- **Skills:** descripciones sin solaparse, una referencia rota corregida y aviso de no reutilizar el aspecto de las plantillas.
+- Pruebas para las propias skills.
+
 ## 0.2.0 (24 de diciembre de 2026)
 
 - Dos modos de 3D: ligero, por defecto, y estudio.

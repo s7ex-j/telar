@@ -1,0 +1,75 @@
+#!/usr/bin/env node
+// Abre la página en un navegador, la captura en varios tamaños y mide lo que el código no muestra.
+// node mirar.mjs <archivo.html | http://...> [--salida carpeta] [--alturas 0,50,100]
+// Requiere Playwright: npm i -D playwright && npx playwright install chromium
+import { mkdirSync, existsSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { createRequire } from 'node:module';
+
+const args = process.argv.slice(2), opcion = (n, d) => (args.includes(n) ? args[args.indexOf(n) + 1] : d);
+const destino = args.find((x, i) => !x.startsWith('--') && !args[i - 1]?.startsWith('--'));
+if (!destino) { console.error('Uso: node mirar.mjs <archivo.html | http://...> [--salida carpeta] [--alturas 0,50,100]'); process.exit(2); }
+let chromium;
+for (const base of [process.cwd(), import.meta.dirname ?? '.']) for (const n of ['playwright', 'playwright-core', '@playwright/test']) {
+  try { chromium ??= createRequire(join(base, 'x.js'))(n).chromium; } catch { /* probar el siguiente */ }
+}
+if (!chromium) { console.error('Falta Playwright: npm i -D playwright && npx playwright install chromium'); process.exit(2); }
+
+const url = existsSync(destino) ? pathToFileURL(resolve(destino)).href : destino;
+const salida = opcion('--salida', 'capturas'), alturas = opcion('--alturas', '0,50,100').split(',').map(Number);
+mkdirSync(salida, { recursive: true });
+const VISTAS = [
+  { n: 'celular', width: 390, height: 780, tactil: true }, { n: 'tableta', width: 768, height: 1024, tactil: true },
+  { n: 'escritorio', width: 1440, height: 900 }, { n: 'sin-movimiento', width: 1440, height: 900, reducido: true },
+];
+
+/** Corre dentro de la página. */
+function medir(tactil) {
+  const h = [], visible = (e) => { const r = e.getBoundingClientRect(), s = getComputedStyle(e); return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.display !== 'none'; };
+  const quien = (e) => `<${e.tagName.toLowerCase()}${e.id ? `#${e.id}` : ''}> "${(e.textContent || e.getAttribute('aria-label') || '').trim().replace(/\s+/g, ' ').slice(0, 40)}"`;
+  const ancho = document.documentElement.clientWidth;
+  if (document.documentElement.scrollWidth > ancho + 1) {
+    const culpable = [...document.body.querySelectorAll('*')].find((e) => visible(e) && e.getBoundingClientRect().right > ancho + 1 && !e.closest('svg'));
+    h.push(`error: la página se desborda ${document.documentElement.scrollWidth - ancho} px a lo ancho${culpable ? `, por ${quien(culpable)}` : ''}`);
+  }
+  const n1 = [...document.querySelectorAll('h1')].filter(visible).length;
+  if (n1 !== 1) h.push(`aviso: hay ${n1} títulos h1 visibles; conviene uno`);
+  let previo = 0;
+  for (const t of document.querySelectorAll('h1,h2,h3,h4,h5,h6')) { if (!visible(t)) continue; const k = +t.tagName[1]; if (previo && k > previo + 1) h.push(`aviso: salto de h${previo} a h${k} en ${quien(t)}`); previo = k; }
+  if (!document.title.trim()) h.push('error: falta el título de la página');
+  if (!document.querySelector('meta[name=description]')?.content) h.push('aviso: falta la descripción para buscadores');
+  const minimo = tactil ? 44 : 24;
+  for (const e of document.querySelectorAll('a[href],button,input,select,textarea,summary,[role=button]')) {
+    if (!visible(e) || e.type === 'hidden') continue;
+    if (e.matches('a') && getComputedStyle(e).display === 'inline') continue; // enlaces dentro de un párrafo
+    const r = e.getBoundingClientRect(), caja = e.closest('label')?.getBoundingClientRect() ?? r;
+    if (Math.max(r.height, caja.height) < minimo - 0.5 || Math.max(r.width, caja.width) < minimo - 0.5) h.push(`aviso: área de toque de ${Math.round(r.width)}×${Math.round(r.height)} px en ${quien(e)}; mínimo ${minimo}`);
+  }
+  for (const i of document.images) if (i.complete && !i.naturalWidth && i.src) h.push(`error: imagen rota ${i.src.split('/').pop()}`);
+  for (const e of document.querySelectorAll('h1,h2,h3,p,a,button')) if (visible(e) && e.scrollWidth > e.clientWidth + 2 && getComputedStyle(e).overflowX === 'hidden') h.push(`aviso: texto cortado en ${quien(e)}`);
+  return h;
+}
+
+const navegador = await chromium.launch(process.env.NAVEGADOR ? { executablePath: process.env.NAVEGADOR } : {});
+let errores = 0;
+for (const v of VISTAS) {
+  const ctx = await navegador.newContext({ viewport: { width: v.width, height: v.height }, hasTouch: !!v.tactil, reducedMotion: v.reducido ? 'reduce' : 'no-preference' });
+  const p = await ctx.newPage(), consola = new Set();
+  p.on('pageerror', (e) => consola.add(`error: fallo de JavaScript: ${e.message}`));
+  p.on('requestfailed', (r) => consola.add(`aviso: no cargó ${r.url().slice(0, 100)}`));
+  await p.goto(url, { waitUntil: 'load' }); await p.waitForTimeout(1500);
+  const lista = await p.evaluate(medir, !!v.tactil);
+  for (const y of alturas) {
+    await p.evaluate((q) => scrollTo({ top: (q / 100) * (document.documentElement.scrollHeight - innerHeight), behavior: 'instant' }), y);
+    await p.waitForTimeout(900);
+    await p.screenshot({ path: join(salida, `${v.n}-${y}.jpg`), type: 'jpeg', quality: 80 });
+  }
+  const todo = [...new Set([...consola, ...lista])];
+  errores += todo.filter((x) => x.startsWith('error')).length;
+  console.log(`\n${v.n} (${v.width}×${v.height}): ${todo.length ? '' : 'sin hallazgos'}`); todo.forEach((x) => console.log(`  ${x}`));
+  await ctx.close();
+}
+await navegador.close();
+console.log(`\nCapturas en ${salida}/. Míralas: los números no dicen si se ve bien.`);
+process.exit(errores ? 1 : 0);

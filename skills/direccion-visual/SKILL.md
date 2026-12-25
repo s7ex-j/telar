@@ -29,7 +29,7 @@ Para construir escalas, leer `references/color-y-letra.md`.
 - Una familia con rango (ancho, peso, óptica) o dos claramente distintas. Nunca dos parecidas.
 - Elegir por el tema y por los caracteres que se usarán: tildes, eñes, cifras, moneda.
 - Pocos tamaños y muy separados. Si dos niveles se confunden, eliminar uno.
-- Titulares: interlineado 0.9-1.1, tracking negativo leve, `text-wrap: balance`. Revisar que las tildes de mayúsculas no choquen con la línea de arriba.
+- Titulares: interlineado 0.9-1.1, tracking entre 0 y -0.03em según la fuente (las condensadas aguantan menos), `text-wrap: balance`. Revisar que las tildes de mayúsculas no choquen con la línea de arriba.
 - Cuerpo: 16-20 px, 45-75 caracteres por línea, interlineado 1.45-1.65.
 - `font-variant-numeric: tabular-nums` en precios, tablas y contadores.
 

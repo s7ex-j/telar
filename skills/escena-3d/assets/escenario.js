@@ -10,19 +10,17 @@ function modoEscenario() {
  * Escenario: lo que toda escena web necesita y casi nadie escribe.
  * Mientras carga se ve la imagen fija que el lienzo tiene de fondo en CSS. Si el equipo no
  * tiene aceleración gráfica, o la tiene y no alcanza, esa imagen queda como versión final.
+ * Tras unos segundos sin actividad el movimiento propio se apaga y se deja de dibujar: no distrae ni gasta batería.
  * También resuelve tamaño, densidad adaptable, pausa fuera de pantalla, movimiento reducido y limpieza.
  *
  * pintar({ t, dt, escena, camara, ancho, alto, reducido }) corre antes de cada cuadro.
  * <html> recibe "con-3d" al empezar a dibujar o "sin-3d" si se queda la imagen (y devuelve null).
  */
-function crearEscenario({ lienzo, fov = 35, exposicion = 1, transparente = false, sombras = false, pintar, alMedir }) {
+function crearEscenario({ lienzo, fov = 35, exposicion = 1, transparente = false, sombras = false, reposo = 6, pintar, alMedir }) {
   const raiz = document.documentElement, estudio = modoEscenario() === 'estudio';
   let renderer;
   try {
     renderer = new THREE.WebGLRenderer({ canvas: lienzo, antialias: true, alpha: transparente, failIfMajorPerformanceCaveat: true, powerPreference: estudio ? 'high-performance' : 'default' });
-    const gl = renderer.getContext(), info = gl.getExtension('WEBGL_debug_renderer_info');
-    const placa = String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
-    if (/swiftshader|llvmpipe|software|basic render/i.test(placa)) { renderer.dispose(); throw new Error('sin aceleración gráfica'); }
   } catch {
     raiz.classList.add('sin-3d');
     return null;
@@ -38,10 +36,11 @@ function crearEscenario({ lienzo, fov = 35, exposicion = 1, transparente = false
   const tope = matchMedia('(pointer: coarse)').matches ? (estudio ? 1.5 : 1.25) : (estudio ? 2 : 1.5);
   let densidad = Math.min(devicePixelRatio || 1, tope);
   let ancho = 1, alto = 1, t = 0, antes = 0, id = 0, visible = true, lentos = 0, pendiente = false, rendido = false;
+  let animo = 1, ultimo = performance.now(); // animo: 1 en movimiento, 0 en reposo
 
   const cuadro = (dt = 0) => {
     if (rendido) return;
-    t += dt;
+    t += dt * animo; // t se frena con suavidad; dt no, para que lo que está a medio camino termine
     pintar?.({ t, dt, escena, camara, ancho, alto, reducido: consulta.matches });
     renderer.render(escena, camara);
   };
@@ -56,6 +55,8 @@ function crearEscenario({ lienzo, fov = 35, exposicion = 1, transparente = false
     cuadro();
   };
   const ciclo = (ahora) => {
+    const quieto = performance.now() - ultimo - reposo * 1000; // milisegundos desde que tocaba descansar
+    if (quieto > 3000) { id = 0; return; }
     id = requestAnimationFrame(ciclo);
     const real = Math.max(0, (ahora - antes) / 1000); // la marca del primer cuadro puede ser anterior al arranque
     antes = ahora;
@@ -66,7 +67,9 @@ function crearEscenario({ lienzo, fov = 35, exposicion = 1, transparente = false
       if (densidad > 0.75) { densidad = real > 0.06 ? 0.75 : Math.max(0.75, densidad - 0.25); medir(); }
       else if (real > 0.04) return rendirse(); // ni así llega a 25: mejor una imagen quieta que una página trabada
     }
-    cuadro(Math.min(real, 0.05));
+    const dt = Math.min(real, 0.05);
+    animo += ((quieto > 0 ? 0 : 1) - animo) * (1 - Math.exp(-dt * 2.5));
+    cuadro(dt);
   };
   const rendirse = () => {
     cancelAnimationFrame(id); id = 0; rendido = true;
@@ -79,31 +82,35 @@ function crearEscenario({ lienzo, fov = 35, exposicion = 1, transparente = false
     if (visible && !document.hidden && !consulta.matches) { antes = performance.now(); id = requestAnimationFrame(ciclo); }
     else if (visible) cuadro();
   };
-  /** Pide un cuadro suelto. Con movimiento reducido no hay ciclo: cada interacción pide el suyo. */
+  /** Avisa que hubo actividad: despierta el ciclo o, con movimiento reducido, dibuja un solo cuadro. */
   const pedir = () => {
-    if (id || pendiente) return;
+    ultimo = performance.now();
+    if (id || pendiente || rendido) return;
+    if (visible && !document.hidden && !consulta.matches) return decidir();
     pendiente = true;
     requestAnimationFrame(() => { pendiente = false; cuadro(); });
   };
 
+  const pedirMovido = () => { if (!consulta.matches) pedir(); };
   const observaTamano = new ResizeObserver(medir);
-  const observaVista = new IntersectionObserver(([e]) => { visible = e.isIntersecting; decidir(); });
-  const perdido = (e) => { e.preventDefault(); cancelAnimationFrame(id); id = 0; };
+  const observaVista = new IntersectionObserver(([e]) => seVe(e));
+  const seVe = (e) => { visible = e.isIntersecting; ultimo = performance.now(); decidir(); };
+  const perdido = () => rendirse(); // el navegador quitó la GPU: la imagen fija es más segura que reconstruir todo
   const iniciar = () => {
     observaTamano.observe(lienzo); observaVista.observe(lienzo);
     document.addEventListener('visibilitychange', decidir);
+    addEventListener('pointermove', pedirMovido, { passive: true });
     consulta.addEventListener('change', decidir);
     lienzo.addEventListener('webglcontextlost', perdido);
-    lienzo.addEventListener('webglcontextrestored', decidir);
     medir(); raiz.classList.add('con-3d'); decidir();
   };
   const destruir = () => {
     cancelAnimationFrame(id);
     observaTamano.disconnect(); observaVista.disconnect();
     document.removeEventListener('visibilitychange', decidir);
+    removeEventListener('pointermove', pedirMovido);
     consulta.removeEventListener('change', decidir);
     lienzo.removeEventListener('webglcontextlost', perdido);
-    lienzo.removeEventListener('webglcontextrestored', decidir);
     escena.traverse((o) => {
       o.geometry?.dispose();
       for (const m of [o.material].flat().filter(Boolean)) {

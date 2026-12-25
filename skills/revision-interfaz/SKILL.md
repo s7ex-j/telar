@@ -1,6 +1,6 @@
 ---
 name: revision-interfaz
-description: This skill should be used to review, audit or polish an existing web interface, or as the last step after building one - "revisa mi página", "qué le falta", "audita la accesibilidad", "púlelo", "critica este diseño", "está lista para publicar", "review my UI", "polish this", "accessibility check". Runs an automatic checker, then inspects screenshots.
+description: This skill should be used to review, audit or polish an existing web interface, and as the last step after building one - "revisa mi página", "qué le falta", "audita la accesibilidad", "púlelo", "critica este diseño", "está lista para publicar", "review my UI", "polish this", "accessibility check". Runs a code checker and a browser inspection, then judges screenshots.
 ---
 
 # Revisión de interfaz
@@ -21,11 +21,19 @@ Si la variable no existe, usar la ruta de `scripts/revisar.mjs` junto a este arc
 
 Silenciar un caso justificado con un comentario `telar-ignora <regla>: motivo` en la línea anterior.
 
-El revisor lee código, no ve la página. Solo mide contraste cuando texto y fondo están en el mismo bloque y en hexadecimal. Cero hallazgos no significa que esté bien.
+El revisor lee código, no ve la página. Mide contraste solo cuando texto y fondo están en el mismo bloque, y no juzga variables que cambian con el tema. Cero hallazgos no significa que esté bien.
 
 ## 2. Mirar la página
 
-Abrirla en el navegador disponible y capturar:
+```bash
+node "${CLAUDE_PLUGIN_ROOT}/skills/revision-interfaz/scripts/mirar.mjs" <archivo.html o http://localhost:3000>
+```
+
+`scripts/mirar.mjs` captura celular, tableta, escritorio y movimiento reducido, y mide desbordes, áreas de toque, títulos, imágenes rotas y errores de JavaScript. Necesita Playwright. Después, abrir las capturas y mirarlas una por una.
+
+Un navegador de pruebas no suele tener GPU: en páginas 3D mostrará la imagen fija. Revisar la escena viva en un navegador normal o decir que falta.
+
+Si no se puede instalar, usar el navegador disponible y cubrir a mano:
 
 - 390 × 780, 768 × 1024 y 1440 × 900.
 - Arriba, a media página y al final. En scroll 3D, también en pleno viaje.

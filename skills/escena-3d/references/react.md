@@ -26,6 +26,7 @@ export function Escena({ alElegir }) {
 ```
 
 - `import()` deja three.js fuera del paquete inicial y del servidor.
+- `montar-escena.js` empieza con `import * as THREE from 'three'`, incluye `crearEscenario` y no necesita `arranque.js`, salvo por la comprobación de GPU: conviene copiarla antes del `import()`.
 - `montar` crea el escenario, agrega objetos, llama a `iniciar()` y lo devuelve.
 - La bandera `vivo` cubre el doble montaje de StrictMode.
 

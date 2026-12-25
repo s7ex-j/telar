@@ -21,24 +21,43 @@ En ligero: material estándar o básico, una o dos luces, sombra solo si apoya e
 
 ## Punto de partida
 
-Usar `assets/escenario.js`. Resuelve tamaño, densidad adaptable, pausa fuera de pantalla, movimiento reducido, pérdida de contexto y limpieza. También decide cuándo no usar 3D: si el equipo no tiene aceleración gráfica o no llega a 25 cuadros por segundo, deja la imagen fija.
+Dos piezas, ya incluidas en cada plantilla:
+
+- `assets/arranque.js` decide si se descarga three.js. Sin GPU o con ahorro de datos no baja nada; si no, espera al evento `load`.
+- `assets/escenario.js` crea la escena. Resuelve tamaño, densidad adaptable, pausa fuera de pantalla, movimiento reducido, pérdida de contexto y limpieza. También decide cuándo no usar 3D: si el equipo no tiene aceleración gráfica o no llega a 25 cuadros por segundo, deja la imagen fija.
 
 ```js
+arrancar(montar);
+async function montar() {
+const THREE = await import('three');
 const e = crearEscenario({
   lienzo, fov: 35, sombras: false, transparente: true,
   alMedir({ ancho, alto, camara }) { /* encuadre según proporción */ },
   pintar({ t, dt, reducido }) { /* mover cosas */ },
 });
 if (e) { e.escena.add(objeto); e.iniciar(); } // null si no hay WebGL
+}
 ```
 
-- `e.pedir()` tras cada interacción: con movimiento reducido no hay ciclo y solo se dibuja a pedido.
+- `t` se detiene tras unos segundos sin actividad (`reposo: 6`) y el dibujo se apaga. Usar `t` para el movimiento propio y `dt` para lo que responde a la persona.
+- `e.pedir()` tras cada interacción: despierta la escena o, con movimiento reducido, dibuja un cuadro.
 - La imagen fija va como fondo CSS del lienzo y se quita con `.con-3d canvas { background: none }`. Es una captura de la propia escena, en WebP y de menos de 120 KB. Regenerarla al cambiar la escena.
 - `e.destruir()` al desmontar.
 - El archivo espera `THREE` en su ámbito. En un proyecto con empaquetador, agregar `import * as THREE from 'three'` arriba y `export` a la función. Para React, leer `references/react.md`.
 - Fijar la versión de three.js. Las plantillas usan 0.188.0.
 
 `assets/anillo-afiches.html` es una galería en anillo con arrastre, inercia, flechas, botones y lista alterna. Copiarla, cambiar obras, paleta, radio y tipografía. No entregarla con el contenido de muestra.
+
+## Publicar
+
+Las plantillas cargan three.js completo desde un CDN (unos 430 KB comprimidos): cómodo para probar, caro para visitantes. Antes de publicar un HTML suelto:
+
+```bash
+npm i -D esbuild three@0.188.0
+node "${CLAUDE_PLUGIN_ROOT}/skills/escena-3d/scripts/empaquetar.mjs" pagina.html publicar
+```
+
+`scripts/empaquetar.mjs` deja solo lo que la escena usa, entre 135 y 150 KB, y copia las imágenes. En proyectos con Vite, Next o Astro, el propio empaquetador lo hace si la escena se importa con `import()` y dentro se usan importaciones con nombre.
 
 ## Composición
 

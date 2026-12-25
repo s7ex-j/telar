@@ -54,4 +54,6 @@ Usar `WebGLRenderer` con GLSL por defecto. Pasar a `WebGPURenderer` con TSL si s
 
 ## Comprobar
 
+Antes de publicar, empaquetar como indica `escena-3d`. El movimiento propio debe depender de `t`, que se detiene solo; así el fondo no distrae de la lectura.
+
 Ver el inicio, la mitad y el final de cada transición en capturas. Revisar la consola: un error de compilación deja la pantalla vacía sin otro aviso.

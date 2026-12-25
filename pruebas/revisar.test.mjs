@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { revisar, revisarTexto, contraste, REGLAS } from '../skills/revision-interfaz/scripts/revisar.mjs';
+import { revisar, revisarTexto, contraste, aRgb, REGLAS } from '../skills/revision-interfaz/scripts/revisar.mjs';
 
 const ids = (texto, ruta = 'x.html') => revisarTexto(ruta, texto).map((h) => h.regla);
 // [regla, lo que debe marcar, lo que no debe marcar, archivo]
@@ -11,6 +11,10 @@ const casos = [
   ['boton-sin-nombre', '<button><svg><path/></svg></button>', '<button aria-label="Cerrar"><svg/></button><button><svg></svg> Guardar</button><button onClick={() => x()}>Ir</button>', 'x.jsx'],
   ['campo-sin-etiqueta', '<input placeholder="Correo">', '<label for="c">Correo</label><input id="c"><label>Edad <input></label><input type="hidden">'],
   ['div-boton', '<div class="b" onClick={abrir}>Abrir</div>', '<button onClick={abrir}>Abrir</button><div role="button" tabindex="0" onclick="x()">a</div>', 'x.jsx'],
+  ['enlace-sin-nombre', '<a href="/x"><svg/></a>', '<a href="/x"><svg/> Inicio</a><a href="/y"><img src="l.png" alt="Inicio"></a><a id="ancla"></a>'],
+  ['tabindex-positivo', '<div tabindex="3">a</div>', '<div tabindex="0">a</div><div tabIndex={-1}>b</div>', 'x.jsx'],
+  ['video-sin-control', '<video autoplay loop muted src="a.mp4"></video>', '<video autoplay loop muted controls src="a.mp4"></video><video loop src="b.mp4"></video>'],
+  ['imagen-sin-medidas', '<img alt="" src="a.jpg">', '<img alt="" src="a.jpg" width="4" height="3"><img alt="" src="logo.svg"><img alt="" src="b.jpg" className="aspect-video w-full">', 'x.jsx'],
   ['pegar-bloqueado', '<input aria-label="a" onpaste="return false">', '<input aria-label="a" onpaste="limpiar()">'],
   ['sin-idioma', '<html><body></body></html>', '<html lang="es"><body></body></html>'],
   ['sin-viewport', '<head><title>a</title></head>', '<head><meta name="viewport" content="width=device-width"></head>'],
@@ -50,3 +54,22 @@ test('comentarios y excepciones', () => {
 });
 test('la línea reportada es la correcta', () => assert.equal(revisarTexto('x.css', 'b{}\n\na{transition:all 1s}')[0].linea, 3));
 test('contraste negro sobre blanco', () => assert.equal(Math.round(contraste('#000', '#fff')), 21));
+
+test('JSX con llaves anidadas y flechas', () => {
+  const x = '<button className="p" onClick={() => { if (a > b) { cerrar({ x: 1 }) } }}><Icono /></button>';
+  assert.deepEqual(ids(x, 'x.jsx'), ['boton-sin-nombre']);
+  assert.deepEqual(ids('<label>Nombre <input value={v} onChange={(e) => { set({ v: e.target.value }) }} /></label>', 'x.jsx'), []);
+  assert.deepEqual(ids('<button {...props}><Icono /></button>', 'x.jsx'), []);
+});
+test('no acusa a un tema oscuro definido con las mismas variables', () => {
+  assert.deepEqual(ids(':root{--f:#fff} @media (prefers-color-scheme:dark){:root{--f:#111}} p{color:#222;background:var(--f)}', 'x.css'), []);
+});
+test('mide contraste en oklch, rgb y hsl, e ignora transparencias', () => {
+  for (const [c, f] of [['oklch(75% .02 90)', 'oklch(97% .01 90)'], ['rgb(150 150 150)', '#fff'], ['hsl(0 0% 60%)', 'white']]) assert.ok(ids(`p{color:${c};background:${f}}`, 'x.css').includes('contraste-bajo'), c);
+  assert.deepEqual(ids('p{color:rgb(0 0 0/.3);background:#fff}', 'x.css'), []);
+});
+test('conversión de color contra valores conocidos', () => {
+  const cerca = (v, hex) => aRgb(v).forEach((c, i) => assert.ok(Math.abs(c - aRgb(hex)[i]) < 0.006, `${v} no da ${hex}`));
+  cerca('oklch(62.796% 0.25768 29.234)', '#ff0000'); cerca('oklch(45.201% 0.31321 264.05)', '#0000ff'); cerca('hsl(120 100% 25%)', '#008000');
+});
+test('foco con anillo de Tailwind es válido', () => assert.deepEqual(ids('<a href="/" className="outline-none focus:ring-2">Ir</a>', 'x.jsx'), []));

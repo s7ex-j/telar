@@ -1,6 +1,6 @@
 ---
 name: landing-narrativa
-description: This skill should be used when building or improving a landing page, hero, home page, portfolio, campaign or product story - "hazme una landing", "mejora el hero", "página para mi negocio", "portafolio", "página de lanzamiento", "one-page", "landing page", "hero section". Covers argument order, section variety, copy and calls to action.
+description: This skill should be used for the content and section structure of landing pages, home pages, portfolios and campaigns - "mejora el hero", "ordena las secciones", "qué secciones pongo", "escribe el texto de la landing", "que convierta más", "se ve como plantilla", "one-page", "hero section", "landing copy". Covers argument, section forms, copy, forms, SEO head and publishing. The telar skill loads it when building a whole page.
 ---
 
 # Landing narrativa
@@ -45,6 +45,8 @@ Decidir la forma por el contenido:
 
 No repetir la misma estructura dos veces seguidas. Texto a un lado e imagen al otro, alternando, cuenta como repetir.
 
+`assets/secciones.html` muestra seis de estas formas ya construidas y adaptables a móvil. Tomar la estructura, no el aspecto.
+
 ## Escribir
 
 - Titular: algo que solo este negocio puede decir. "Pan de masa madre, listo a las 6" supera a "Calidad en cada bocado".
@@ -72,4 +74,4 @@ Elegir un momento protagonista y dejar quieto lo demás. Para cámara con scroll
 - Leer solo los titulares en orden: deben contar el argumento.
 - Probar con el texto real más largo.
 - Peso: imagen principal con dimensiones declaradas y `fetchpriority="high"`; las demás con `loading="lazy"`.
-- Título, descripción, imagen para compartir e icono propios.
+- Cabecera, orden de carga, metas de rendimiento, conversión y lista de entrega: `references/pagina-completa.md`.

@@ -1,6 +1,6 @@
 # Telar
 
-Plugin para que Claude diseñe interfaces web con una idea propia en cada proyecto, también en 3D. Trae nueve skills, cinco plantillas interactivas y un revisor automático.
+Plugin para que Claude diseñe interfaces web con una idea propia en cada proyecto, también en 3D. Trae nueve skills, seis plantillas y herramientas de revisión.
 
 ![Portada con un tejido 3D de rombos](docs/capturas/tela-viva.jpg)
 
@@ -54,26 +54,39 @@ Cada una es un archivo HTML; las de three.js llevan al lado sus imágenes fijas.
 | [![Sala naranja con una tinaja](docs/capturas/recorrido-salas.jpg)](skills/scroll-3d/assets/recorrido-salas.html) **Recorrido por salas.** La cámara camina con el scroll. | [![Anillo de afiches](docs/capturas/anillo-afiches.jpg)](skills/escena-3d/assets/anillo-afiches.html) **Anillo de afiches.** Se gira con la mano o el teclado. |
 | [![Taza hecha de puntos](docs/capturas/grano-a-taza.jpg)](skills/shaders-particulas/assets/grano-a-taza.html) **Del grano a la taza.** Miles de puntos que cambian de forma. | [![Pantalla separada en capas](docs/capturas/capas-interfaz.jpg)](skills/movimiento-ui/assets/capas-interfaz.html) **Capas de una interfaz.** 3D solo con CSS. |
 
-La quinta es la tela de arriba, [tela viva](skills/shaders-particulas/assets/tela-viva.html).
+La quinta es la tela de arriba, [tela viva](skills/shaders-particulas/assets/tela-viva.html). Además, [secciones](skills/landing-narrativa/assets/secciones.html) reúne seis formas de sección para armar una landing completa sin 3D.
 
-Las cuatro escenas con three.js comparten [`escenario.js`](skills/escena-3d/assets/escenario.js): elige el modo, baja la calidad si el equipo no alcanza, pasa a la imagen fija si aun así va lento, se detiene fuera de pantalla y respeta el movimiento reducido.
+Las cuatro escenas con three.js comparten [`arranque.js`](skills/escena-3d/assets/arranque.js), que evita la descarga en equipos sin GPU, y [`escenario.js`](skills/escena-3d/assets/escenario.js): elige el modo, se detiene cuando nadie interactúa, baja la calidad si el equipo no alcanza, pasa a la imagen fija si aun así va lento, se detiene fuera de pantalla y respeta el movimiento reducido.
 
-## Revisor
+## Revisar
 
-Busca 27 problemas de accesibilidad, rendimiento, 3D y aspecto genérico. Necesita Node 18 o superior y nada más.
+Son dos herramientas que se complementan:
 
 ```bash
-node skills/revision-interfaz/scripts/revisar.mjs mi-proyecto/src
+node skills/revision-interfaz/scripts/revisar.mjs mi-proyecto/src   # lee el código
+node skills/revision-interfaz/scripts/mirar.mjs pagina.html         # abre la página
 ```
 
-Los errores hacen fallar el comando, así que sirve en integración continua. Lee código, no ve la página: hay que mirarla igual.
+- **`revisar`** Busca 31 problemas de accesibilidad, rendimiento, 3D y aspecto genérico. Solo necesita Node 18.
+- **`mirar`** captura la página en cuatro vistas y mide desbordes, áreas de toque, imágenes rotas y errores. Necesita Playwright.
+
+Los errores hacen fallar ambos comandos, así que sirven en integración continua.
+
+## Publicar una escena 3D
+
+Las plantillas cargan three.js completo para que abran con doble clic. Antes de publicarlas, este comando baja la descarga de unos 430 KB a unos 140:
+
+```bash
+npm i -D esbuild three@0.188.0
+node skills/escena-3d/scripts/empaquetar.mjs pagina.html publicar
+```
 
 ## Desarrollo
 
 ```bash
 npm run probar    # plantillas al día y pruebas del revisor
 npm run revisar   # pasa el revisor por las plantillas
-npm run armar     # copia escenario.js en las plantillas tras modificarlo
+npm run armar     # copia arranque.js y escenario.js en las plantillas
 ```
 
 ## Referencias y licencia

@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taller Rueda Libre: arreglo de bicicletas en el día</title>
+<meta name="description" content="Dejas tu bicicleta antes de las 11 y la recoges el mismo día. Precio cerrado antes de empezar.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wdth,wght@75..100,200..800&display=swap">
+<style>
+/* Seis formas de sección. Cada una sale de su contenido; ninguna es una fila de tarjetas iguales.
+   Usa la estructura, no el aspecto: color, letra y proporciones se deciden en cada proyecto. */
+:root { --celeste:#a5dcd6; --vino:#4e0f1f; --blanco:#fbfdfc; --naranja:#ff7a3d; --linea:rgb(78 15 31/.28); --margen:clamp(1.25rem,5vw,5rem) }
+* { box-sizing:border-box; margin:0 }
+html { scroll-behavior:smooth }
+body { background:var(--celeste); color:var(--vino); font:400 1.125rem/1.5 "Bricolage Grotesque",system-ui,sans-serif }
+h1,h2 { font-weight:800; font-stretch:75%; line-height:.92; letter-spacing:-.02em; text-wrap:balance }
+h2 { font-size:clamp(2.5rem,6vw,5rem) } h3 { font-size:1.5rem; line-height:1.15 }
+p { text-wrap:pretty; max-width:46ch }
+section { padding:clamp(4rem,9vw,8rem) var(--margen) }
+.boton { display:inline-flex; align-items:center; justify-content:center; min-height:3.25rem; padding:0 1.5rem; border:0; background:var(--vino); color:var(--blanco); font-family:inherit; font-weight:700; font-size:1.0625rem; line-height:1; text-decoration:none; cursor:pointer }
+.boton:hover { background:#7a1a32 } :focus-visible { outline:3px solid var(--vino); outline-offset:3px }
+
+/* 1. Portada: la promesa ocupa el ancho y la acción lleva al lado lo que la persona teme preguntar. */
+.portada { min-height:100svh; display:flex; flex-direction:column; justify-content:space-between; gap:3rem; padding-block:clamp(1.25rem,3vw,2.5rem) }
+.portada h1 { font-size:min(27.5vw,40svh); line-height:.8; letter-spacing:-.015em; margin-left:-.03em }
+.marca { font-weight:700; font-size:1.25rem }
+.oferta { display:grid; grid-template-columns:auto 1fr; gap:1rem 2.5rem; align-items:center }
+
+/* 2. Lista con precio: el contenido es una tabla, así que se ve como lista y se compara de un vistazo. */
+.precios { background:var(--blanco) }
+.precios ul { list-style:none; padding:0; margin-top:3rem; border-top:2px solid var(--vino) }
+.precios li { display:grid; grid-template-columns:minmax(0,5fr) minmax(0,6fr) 6rem; gap:.25rem 2rem; align-items:baseline; padding:1.25rem 0; border-bottom:1px solid var(--linea) }
+.precios b { font-size:1.5rem; font-variant-numeric:tabular-nums; text-align:right }
+
+/* 3. Proceso: aquí sí hay orden, por eso hay horas. El título acompaña mientras se lee. */
+.dia { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:3rem clamp(2rem,8vw,8rem) }
+.dia h2 { position:sticky; top:3rem; align-self:start }
+.dia ol { list-style:none; padding:0; display:grid; gap:3.5rem }
+.dia time { display:block; font-weight:800; font-stretch:75%; font-size:clamp(3rem,7vw,6rem); line-height:1; font-variant-numeric:tabular-nums }
+
+/* 4. Un dato, explicado: grande porque es el argumento, y con el porqué al lado. */
+.dato { background:var(--vino); color:var(--celeste); display:grid; grid-template-columns:auto minmax(0,1fr); gap:1rem clamp(2rem,6vw,6rem); align-items:end }
+.dato strong { font-weight:800; font-stretch:75%; font-size:clamp(9rem,34vw,34rem); line-height:.72; letter-spacing:-.01em; padding-bottom:.04em }
+.dato p { font-size:clamp(1.25rem,2vw,1.75rem); line-height:1.35; max-width:26ch }
+
+/* 5. Objeciones: elementos nativos, se abren sin JavaScript y se pueden buscar. */
+.dudas { background:var(--blanco); display:grid; grid-template-columns:minmax(0,2fr) minmax(0,3fr); gap:2rem clamp(2rem,6vw,6rem) }
+.dudas summary { cursor:pointer; padding:1.25rem 0; font-weight:700; font-size:1.375rem; line-height:1.25; min-height:3rem }
+.dudas details { border-bottom:1px solid var(--linea) } .dudas details p { padding:0 0 1.5rem }
+
+/* 6. Cierre: el formulario pide lo mínimo y dice qué pasa después. */
+.cierre { background:var(--naranja); color:#2b0710; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:2.5rem clamp(2rem,8vw,8rem); align-items:end }
+form { display:grid; gap:1.25rem } label { display:grid; gap:.4rem; font-weight:700 }
+input,select { font:inherit; font-weight:400; min-height:3.25rem; padding:0 .9rem; border:2px solid #2b0710; border-radius:0; background:var(--blanco); color:#2b0710; width:100% }
+[aria-invalid=true] { box-shadow:inset 0 -5px 0 #b00020 } .falla { font-weight:700; min-height:1.5em }
+@media (max-width:760px) {
+  .oferta,.dia,.dudas,.cierre,.dato { grid-template-columns:1fr } .dia h2 { position:static }
+  .precios li { grid-template-columns:1fr auto } .precios li span { grid-column:1/-1; grid-row:2 }
+}
+@media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto } }
+</style>
+</head>
+<body>
+<main>
+  <section class="portada">
+    <p class="marca">Taller Rueda Libre</p>
+    <h1>Hoy entra, hoy rueda</h1>
+    <div class="oferta"><a class="boton" href="#turno">Pedir un turno</a><p>Déjala antes de las 11 y recógela a las 19. Sabes el precio antes de que toquemos nada.</p></div>
+  </section>
+  <section class="precios">
+    <h2>Lo que cuesta</h2>
+    <ul>
+      <li><h3>Pinchazo</h3><span>Parche o cámara nueva, incluida</span><b>S/ 15</b></li>
+      <li><h3>Frenos</h3><span>Cambio de pastillas, cables y ajuste</span><b>S/ 45</b></li>
+      <li><h3>Cambios que saltan</h3><span>Alineado, limpieza y prueba en la calle</span><b>S/ 35</b></li>
+      <li><h3>Mantenimiento completo</h3><span>Se desarma, se engrasa y se vuelve a armar</span><b>S/ 120</b></li>
+    </ul>
+  </section>
+  <section class="dia">
+    <h2>Un día en el taller</h2>
+    <ol>
+      <li><time>09:00</time><h3>La revisamos contigo</h3><p>Diez minutos, delante de ti. Te mostramos qué está gastado y qué aguanta otro año.</p></li>
+      <li><time>11:00</time><h3>Empieza el arreglo</h3><p>Si aparece algo que no vimos, te escribimos con foto y precio. Sin tu respuesta, no seguimos.</p></li>
+      <li><time>18:00</time><h3>Sale a probarse</h3><p>Una vuelta de dos kilómetros con subida, bajada y frenada fuerte.</p></li>
+    </ol>
+  </section>
+  <section class="dato"><strong>30</strong><p>días de garantía en todo arreglo. Si vuelve a fallar lo mismo, lo corregimos sin cobrarte.</p></section>
+  <section class="dudas">
+    <h2>Antes de venir</h2>
+    <div>
+      <details open><summary>¿Y si no tienen el repuesto?</summary><p>Te lo decimos en la revisión. Puedes dejarla o llevártela y volver cuando llegue.</p></details>
+      <details><summary>¿Arreglan bicicletas eléctricas?</summary><p>La parte mecánica, sí. Motor y batería, no: te decimos quién lo hace bien.</p></details>
+      <details><summary>¿Cómo se paga?</summary><p>Al recogerla, en efectivo, con tarjeta o desde el celular.</p></details>
+    </div>
+  </section>
+  <section class="cierre" id="turno">
+    <h2>Cuéntanos qué le pasa</h2>
+    <form id="formulario" novalidate>
+      <label>Tu teléfono<input name="telefono" type="tel" inputmode="tel" autocomplete="tel" required aria-describedby="falla"></label>
+      <label>El problema<select name="motivo"><option>No sé, quiero que la vean</option><option>Pinchazo</option><option>Frenos</option><option>Cambios</option></select></label>
+      <p class="falla" id="falla" role="alert"></p>
+      <button class="boton">Pedir un turno</button>
+      <p>Te escribimos en horario de taller para confirmar la hora.</p>
+    </form>
+  </section>
+</main>
+<script>
+const formulario = document.getElementById('formulario'), falla = document.getElementById('falla'), tel = formulario.telefono;
+formulario.addEventListener('submit', (e) => {
+  e.preventDefault(); // conecta aquí tu envío real
+  const faltan = 9 - tel.value.replace(/\D/g, '').length, mal = faltan > 0;
+  tel.setAttribute('aria-invalid', mal);
+  falla.textContent = mal ? `Al teléfono le faltan ${faltan} dígitos.` : 'Muestra: el formulario aún no envía datos.';
+  if (mal) tel.focus();
+});
+</script>
+</body>
+</html>

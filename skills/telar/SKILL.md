@@ -1,6 +1,6 @@
 ---
 name: telar
-description: This skill should be used when the user asks to design, build or redesign a web interface end to end - "diseña una página", "hazme una web", "crea una landing", "rediseña esta pantalla", "que no parezca hecha con IA", "una web con 3D", "build a website", "design this UI". Sets the direction, picks which other Telar skills to use, and closes with a visual check.
+description: This skill should be used first when the user wants a whole web page or site designed, built or redesigned - "hazme una landing", "diseña una página", "crea una web para mi negocio", "rediseña mi sitio", "que no parezca hecha con IA", "una web con 3D", "modo estudio", "modo ligero", "build a website", "make a landing page". It sets direction and mode, then loads the other Telar skills. For a single aspect (a color palette, one animation, one 3D object, a review) use that specific skill instead.
 ---
 
 # Telar: dirigir el diseño de una interfaz
@@ -16,7 +16,7 @@ Sacar del pedido, del repositorio y de los archivos del usuario:
 - **Con qué se cuenta.** Textos, fotos, logo, colores, componentes existentes. Si ya hay un sistema de diseño, respetarlo pesa más que cualquier idea nueva.
 - **Dónde corre.** HTML suelto, React, Next, Astro. Usar lo que el proyecto ya usa.
 
-Preguntar solo lo que cambia el resultado y no se puede deducir. Si falta el tema, proponer uno concreto y decirlo.
+Preguntar solo lo que cambia el resultado y no se puede deducir, en una sola tanda. Lo más útil suele ser: qué debe hacer el visitante, qué fotos y textos reales hay, y una página que le guste o que deteste. Si no hay respuesta, elegir, decirlo y seguir.
 
 ## 2. Fijar la dirección en cinco líneas
 
@@ -39,6 +39,10 @@ Una herramienta de trabajo diario rara vez pasa de 1 y 1. Una campaña o un port
 
 **Prueba de la dirección:** cambiar el nombre del negocio por el de otro rubro. Si el plan sigue sirviendo igual, es genérico: rehacer las líneas 1 y 2.
 
+## Las plantillas no son un estilo
+
+Los archivos de `assets/` enseñan una técnica con un negocio inventado. Al adaptarlos deben cambiar la paleta, la letra, el encuadre, las formas y todo el texto. Si alguien que vio la plantilla la reconoce en el resultado, falta trabajo. No usar la misma técnica 3D en dos proyectos seguidos del mismo usuario sin motivo.
+
 ## 3. Elegir el modo
 
 Aplica cuando la profundidad es 2 o 3. Decidirlo aquí y decirlo al usuario en una línea.
@@ -51,7 +55,7 @@ Aplica cuando la profundidad es 2 o 3. Decidirlo aquí y decirlo al usuario en u
 | Prioridad | Que la página cargue y responda rápido | Que la imagen sea excelente |
 
 - Usar **ligero** salvo que el usuario pida "estudio", "render profesional", "con GPU" o "calidad máxima". Que pida algo llamativo no basta: lo llamativo sale de la dirección, el color y el encuadre.
-- En **estudio**, leer `escena-3d/references/modo-estudio.md`.
+- En **estudio**, leer `../escena-3d/references/modo-estudio.md`.
 - En los dos: el texto aparece antes que el 3D, el scroll es el nativo y hay una imagen fija para quien no pueda con la escena.
 
 ## 4. Elegir las skills
@@ -67,7 +71,7 @@ Aplica cuando la profundidad es 2 o 3. Decidirlo aquí y decirlo al usuario en u
 | Telas, partículas, efectos propios | `shaders-particulas` |
 | Revisar algo ya hecho | `revision-interfaz` |
 
-Usar las mínimas. Casi todo encargo pasa por `direccion-visual`, una de contenido y `revision-interfaz`.
+Cargarlas con la herramienta Skill (`telar:nombre`) o, si no está, leer `../nombre/SKILL.md`. Usar las mínimas. Casi todo encargo pasa por `direccion-visual`, una de contenido y `revision-interfaz`.
 
 ## 5. Construir en este orden
 
@@ -76,6 +80,7 @@ Usar las mínimas. Casi todo encargo pasa por `direccion-visual`, una de conteni
 3. Composición en 390 px y en 1440 px a la vez.
 4. Estados: foco, carga, vacío, error, textos largos.
 5. Movimiento y 3D al final, sobre una página que ya funciona sin ellos.
+6. Si hay three.js, empaquetar antes de publicar (`escena-3d`).
 
 ## 6. Cerrar
 
