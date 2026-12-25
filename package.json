@@ -1,12 +1,12 @@
 {
   "name": "telar",
-  "version": "0.4.1",
+  "version": "0.5.0",
   "private": true,
   "type": "module",
   "license": "MIT",
   "scripts": {
     "armar": "node herramientas/armar.mjs",
     "probar": "node herramientas/armar.mjs --revisar && node --test pruebas/*.test.mjs",
-    "revisar": "node skills/revision-interfaz/scripts/revisar.mjs skills/escena-3d/assets skills/scroll-3d/assets skills/shaders-particulas/assets skills/movimiento-ui/assets skills/landing-narrativa/assets index.html"
+    "revisar": "node skills/revision-interfaz/scripts/revisar.mjs skills/escena-3d/assets skills/scroll-3d/assets skills/escena-prerenderizada/assets skills/shaders-particulas/assets skills/movimiento-ui/assets skills/landing-narrativa/assets index.html"
   }
 }

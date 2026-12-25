@@ -5,7 +5,7 @@ Telar se escribió desde cero. No incluye código, textos, prompts ni imágenes 
 | Referencia | Qué aportó | Licencia de origen |
 |---|---|---|
 | [Impeccable](https://github.com/pbakaus/impeccable), de Paul Bakaus | Acompañar las instrucciones con un revisor determinista de código | Apache 2.0 |
-| [Uber Designer, biblioteca](https://uberdesigner.ai/library) | Panorama de formatos: recorridos con scroll, anillos de obras, partículas, telas que reaccionan. Solo se consultó el listado público | Propia del sitio |
+| [Uber Designer, biblioteca](https://uberdesigner.ai/library) | Panorama de formatos: recorridos con scroll, anillos de obras, partículas, telas que reaccionan. También se estudió cómo están hechas tres de sus páginas públicas (Course of Empire, Through the Frescoes y Cell Core): secuencias de imágenes, luz horneada y acabado de cine. De ahí salieron las técnicas de la versión 0.5 | Propia del sitio |
 | [frontend-design](https://github.com/anthropics/skills/tree/main/skills/frontend-design), de Anthropic | Partir del mundo del tema y evitar los rasgos de página generada | Ver repositorio |
 | [Skills de Emil Kowalski](https://github.com/emilkowalski/skills) | Decidir primero si algo merece animarse | MIT |
 | [Taste Skill](https://github.com/Leonxlnx/taste-skill) | Graduar decisiones y comprobar en el navegador | MIT |
@@ -13,4 +13,6 @@ Telar se escribió desde cero. No incluye código, textos, prompts ni imágenes 
 | [Guía de movimiento de Chrome](https://developer.chrome.com/docs/modern-web-guidance/guides/ui-behaviors/motion.md.txt) | Movimiento reducido con criterio y pausa para lo que dura más de 5 segundos | Ver sitio |
 | [Galería 3D con ruta de Blender](https://tympanus.net/codrops/2026/07/07/building-a-scroll-driven-3d-gallery-using-a-blender-camera-path-with-three-js-and-gsap/), Codrops | Cámara sobre una curva y conversión de ejes desde Blender | Ver sitio |
 
-En las plantillas se usan [three.js](https://threejs.org) (MIT), cargado desde jsDelivr, y fuentes de Google Fonts: Anybody, Archivo, Gabarito, Hanken Grotesk, Instrument Sans, Rethink Sans y Young Serif.
+La cámara de `taller-camaras.html` es [Antique Camera](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/AntiqueCamera), de Maximillan Kamps para UX3D, bajo CC0. Se le cambió el lente por un diafragma propio. Se renderizó con [Blender](https://www.blender.org).
+
+En las plantillas se usan [three.js](https://threejs.org) (MIT), cargado desde jsDelivr, y fuentes de Google Fonts: Anybody, Archivo, Barlow, Gabarito, Hanken Grotesk, Instrument Sans, Rethink Sans y Young Serif.

@@ -1,0 +1,101 @@
+/**
+ * Acabado de cine para el modo estudio: enfoque, resplandor, viñeta y grano en un solo paso final.
+ * Se pasa a crearEscenario en "dibujar". Necesita tarjeta gráfica: en ligero no se crea.
+ *
+ *   const cine = crearAcabado(THREE, { apertura: .02, resplandor: .35 });
+ *   crearEscenario({ dibujar: cine.dibujar, aligerar: cine.aligerar, ... });
+ *   cine.foco = 3.2; // metros de la cámara a lo que debe verse nítido, en cada cuadro
+ *
+ * apertura: ancho máximo del desenfoque, en fracción del alto. margen: cuántos metros alrededor del foco quedan nítidos.
+ * umbral: brillo desde el que algo resplandece (1 = blanco). Los valores buenos son los que nadie nota.
+ */
+function crearAcabado(THREE, { apertura = .012, margen = .6, resplandor = .3, umbral = 1, vineta = .35, grano = .035 } = {}) {
+  const NIVELES = 4, lienzo = new THREE.Vector2(), malla = new THREE.Mesh(new THREE.BufferGeometry());
+  malla.geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3));
+  malla.frustumCulled = false;
+  const plano = new THREE.Scene().add(malla), fija = new THREE.Camera();
+  const paso = (cuerpo, uniforms, extra) => new THREE.ShaderMaterial({
+    uniforms, depthTest: false, depthWrite: false, ...extra,
+    vertexShader: 'varying vec2 v; void main() { v = position.xy * .5 + .5; gl_Position = vec4(position.xy, 0., 1.); }',
+    fragmentShader: `varying vec2 v; ${cuerpo}`,
+  });
+  const u = (o) => Object.fromEntries(Object.entries(o).map(([k, value]) => [k, { value }]));
+  const optica = `uniform sampler2D fondo; uniform float cerca, lejos, foco, margen, radio;
+    float hondo(vec2 p) { float z = texture2D(fondo, p).r; return cerca * lejos / (lejos - z * (lejos - cerca)); }
+    float borroso(float d) { float f = max(0., abs(d - foco) - margen); return clamp(f / d * 1.6, 0., 1.) * radio; }`;
+  const comun = { fondo: null, cerca: .1, lejos: 100, foco: 3, margen, radio: 0 };
+
+  // Desenfoque a media resolución: muestras en espiral; lo de atrás no se derrama sobre lo que está adelante.
+  const enfoque = paso(`${optica} uniform sampler2D imagen; uniform vec2 punto;
+    void main() {
+      float d = hondo(v), c = borroso(d), n = 1., borde = c; vec3 suma = min(texture2D(imagen, v).rgb, 12.);
+      for (int i = 1; i < 40; i++) {
+        float r = sqrt(float(i) / 40.) * radio, a = float(i) * 2.39996;
+        vec2 p = v + vec2(cos(a), sin(a)) * r * punto;
+        float ds = hondo(p), cs = borroso(ds);
+        if (ds > d) cs = min(cs, c * 2.);
+        float m = smoothstep(r - 1., r + 1., cs);
+        suma += mix(suma / n, min(texture2D(imagen, p).rgb, 12.), m); n += 1.; borde = max(borde, m * cs);
+      }
+      gl_FragColor = vec4(suma / n, borde / max(radio, .001));
+    }`, u({ ...comun, imagen: null, punto: new THREE.Vector2() }));
+  const brillo = paso(`uniform sampler2D imagen; uniform float umbral;
+    void main() { vec3 c = min(texture2D(imagen, v).rgb, 12.); float l = max(c.r, max(c.g, c.b)); gl_FragColor = vec4(c * smoothstep(umbral * .7, umbral * 1.6, l), 1.); }`, u({ imagen: null, umbral }));
+  const baja = paso(`uniform sampler2D imagen; uniform vec2 punto;
+    void main() { vec3 c = texture2D(imagen, v).rgb * 4.; for (int i = 0; i < 4; i++) c += texture2D(imagen, v + (vec2(i / 2, i - i / 2 * 2) * 2. - 1.) * punto).rgb; gl_FragColor = vec4(c / 8., 1.); }`, u({ imagen: null, punto: new THREE.Vector2() }));
+  const sube = paso(`uniform sampler2D imagen; uniform vec2 punto;
+    void main() { vec3 c = vec3(0.); for (int x = -1; x < 2; x++) for (int y = -1; y < 2; y++) c += texture2D(imagen, v + vec2(x, y) * punto).rgb * float((2 - abs(x)) * (2 - abs(y))); gl_FragColor = vec4(c / 16., 1.); }`,
+  u({ imagen: null, punto: new THREE.Vector2() }), { blending: THREE.AdditiveBlending });
+  const final = paso(`uniform sampler2D imagen, suave, halo; uniform float enfocar, resplandor, vineta, grano, semilla, aspecto;
+    float azar(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+    void main() {
+      vec4 s = texture2D(suave, v); vec3 c = mix(texture2D(imagen, v).rgb, s.rgb, smoothstep(.04, .3, s.a) * enfocar);
+      c += texture2D(halo, v).rgb * resplandor;
+      vec2 p = (v - .5) * vec2(min(aspecto, 1.5), 1.); c *= 1. - vineta * smoothstep(.25, 1., length(p));
+      gl_FragColor = vec4(c, 1.);
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+      float l = dot(gl_FragColor.rgb, vec3(.3, .6, .1)); // el grano se nota en los medios, no en negros ni blancos
+      gl_FragColor.rgb += (azar(gl_FragCoord.xy + semilla) - .5) * grano * (.35 + 2.6 * l * (1. - l));
+    }`, u({ imagen: null, suave: null, halo: null, enfocar: 1, resplandor, vineta, grano, semilla: 0, aspecto: 1 }), { toneMapped: true });
+
+  const opciones = { type: THREE.HalfFloatType, depthBuffer: false };
+  const base = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4, depthTexture: new THREE.DepthTexture(1, 1) });
+  const medio = new THREE.WebGLRenderTarget(1, 1, opciones), halos = Array.from({ length: NIVELES }, () => new THREE.WebGLRenderTarget(1, 1, opciones));
+  let nivel = 2; // 2: todo; 1: sin enfoque; 0: sin acabado
+  const lanzar = (r, material, destino) => { malla.material = material; r.setRenderTarget(destino); r.render(plano, fija); };
+
+  return {
+    foco: 3,
+    get nivel() { return nivel; },
+    dibujar({ renderer: r, escena, camara }) {
+      if (!nivel) return r.render(escena, camara);
+      r.getDrawingBufferSize(lienzo);
+      const { x: w, y: h } = lienzo;
+      if (base.width !== w || base.height !== h) {
+        base.setSize(w, h); medio.setSize(Math.ceil(w / 2), Math.ceil(h / 2));
+        halos.forEach((t, i) => t.setSize(Math.max(1, w >> (i + 1)), Math.max(1, h >> (i + 1))));
+      }
+      const solo = r.autoClear; // los pasos que suman no deben borrar lo anterior
+      r.setRenderTarget(base); r.render(escena, camara);
+      if (nivel === 2) {
+        const e = enfoque.uniforms;
+        e.imagen.value = base.texture; e.fondo.value = base.depthTexture; e.cerca.value = camara.near; e.lejos.value = camara.far;
+        e.foco.value = this.foco; e.radio.value = apertura * h; e.punto.value.set(1 / w, 1 / h);
+        lanzar(r, enfoque, medio);
+      }
+      brillo.uniforms.imagen.value = base.texture; lanzar(r, brillo, halos[0]);
+      for (let i = 1; i < NIVELES; i++) { baja.uniforms.imagen.value = halos[i - 1].texture; baja.uniforms.punto.value.set(1 / halos[i - 1].width, 1 / halos[i - 1].height); lanzar(r, baja, halos[i]); }
+      r.autoClear = false;
+      for (let i = NIVELES - 1; i > 0; i--) { sube.uniforms.imagen.value = halos[i].texture; sube.uniforms.punto.value.set(1 / halos[i].width, 1 / halos[i].height); lanzar(r, sube, halos[i - 1]); }
+      r.autoClear = solo;
+      const f = final.uniforms;
+      f.imagen.value = base.texture; f.suave.value = medio.texture; f.halo.value = halos[0].texture; f.enfocar.value = nivel === 2 ? 1 : 0;
+      f.semilla.value = (f.semilla.value + 17.13) % 512; f.aspecto.value = w / h;
+      lanzar(r, final, null);
+    },
+    /** Lo llama el escenario si el equipo no llega: quita el enfoque y luego el resto, antes de bajar la nitidez. */
+    aligerar() { if (!nivel) return false; nivel--; return true; },
+    destruir() { for (const t of [base, medio, ...halos]) t.dispose(); base.depthTexture.dispose(); malla.geometry.dispose(); for (const m of [enfoque, brillo, baja, sube, final]) m.dispose(); },
+  };
+}

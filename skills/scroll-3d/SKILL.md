@@ -53,7 +53,7 @@ Elegir según el tema. Un edificio se recorre; un reloj se abre.
 
 ## Modo
 
-En ligero, dos luces acompañan a la cámara: una en la sala actual y otra en la siguiente. Cada sala nueva se enciende al acercarse. En estudio, cada sala tiene su foco y sus sombras finas. La plantilla trae ambos. Si el recorrido es fijo y muy detallado, un video corto por tramo puede verse mejor y costar menos.
+En ligero, dos luces acompañan a la cámara: una en la sala actual y otra en la siguiente. Cada sala nueva se enciende al acercarse. En estudio, cada sala tiene su foco y sus sombras finas. La plantilla trae ambos. Además, en estudio carga `assets/recorrido-salas-horneado.glb` y `assets/recorrido-salas-luz.webp`, con los rebotes de luz calculados en Blender, y el acabado de cine de `escena-3d`. Al mover o cambiar piezas hay que hornear otra vez. Si el recorrido es fijo y muy detallado, usar `escena-prerenderizada`: se ve mejor y exige menos.
 
 ## Reglas
 

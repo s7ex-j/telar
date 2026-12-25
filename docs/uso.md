@@ -21,6 +21,8 @@ También puedes fijar la dosis de movimiento y de 3D, de 0 a 3: "movimiento 1, p
 - **Ligero:** es el normal. Claude lo usa si no dices nada.
 - **Estudio:** pídelo por su nombre: "hazlo en modo estudio". Conviene cuando el 3D es el producto y no un apoyo, y el público tiene buenos equipos.
 
+Si lo que buscas es imagen de cine para todo público, no hace falta estudio: pide una **escena prerenderizada**. El trabajo pesado se hace una vez, antes de publicar.
+
 Para fijarlo en una página, escribe `<html lang="es" data-modo="estudio">`.
 
 ## Ejemplos
@@ -30,6 +32,8 @@ Para fijarlo en una página, escribe `<html lang="es" data-modo="estudio">`.
 | "Rediseña el punto de venta de mi restaurante, se usa en tablet" | `telar`, `interfaz-producto`, `revision-interfaz` |
 | "Portafolio con mis proyectos en una galería 3D" | `telar`, `direccion-visual`, `escena-3d` |
 | "Que el logo se arme con partículas al entrar" | `shaders-particulas` |
+| "Que mi producto se vea como en un comercial, pero que cargue en cualquier celular" | `escena-prerenderizada` |
+| "¿De dónde saco un modelo 3D gratis para mi página?" | `escena-prerenderizada` |
 | "El menú se siente lento" | `movimiento-ui` |
 | "¿Está lista para publicar?" | `revision-interfaz` |
 
@@ -41,6 +45,7 @@ Para fijarlo en una página, escribe `<html lang="es" data-modo="estudio">`.
 | Del grano a la taza | `grano`, `montana` y `taza`: devuelven posición, normal y color de un punto |
 | Recorrido por salas | `salas` (color, lado, pieza), `piezas` (perfiles de torno) y las secciones del HTML |
 | Anillo de afiches | `obras` y `dibujos`, o cargar imágenes propias con `TextureLoader` |
+| Taller de cámaras | `scripts/taller-camaras.py` (modelo, luces, puntos de cámara) y volver a renderizar; en el HTML, `data-de` y `data-a` |
 | Capas de una interfaz | El HTML de cada `.capa` y su altura `--z` |
 
 ## Silenciar una regla del revisor

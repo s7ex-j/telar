@@ -1,7 +1,7 @@
 {
   "name": "telar",
-  "version": "0.4.1",
-  "description": "Diseño de interfaces web con criterio propio: dirección visual, landings, producto, movimiento, escenas 3D con three.js y revisión automática.",
+  "version": "0.5.0",
+  "description": "Diseño de interfaces web con criterio propio: dirección visual, landings, producto, movimiento, escenas 3D con three.js, películas prerenderizadas con scroll y revisión automática.",
   "author": { "name": "Jharol André Vilca Ramos", "url": "https://github.com/s7ex-j" },
   "homepage": "https://github.com/s7ex-j/telar",
   "repository": "https://github.com/s7ex-j/telar",

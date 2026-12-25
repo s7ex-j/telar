@@ -9,7 +9,7 @@ Construir escenas que se ven bien, responden a la mano y no castigan al teléfon
 
 ## Antes de abrir three.js
 
-- Confirmar que el 3D muestra algo que una foto no puede: el otro lado, el espacio, el material al moverse. Si no, usar foto o CSS (`movimiento-ui`).
+- Confirmar que el 3D muestra algo que una foto no puede: el otro lado, el espacio, el material al moverse. Si no, usar foto o CSS (`movimiento-ui`). Si nadie va a tocar el objeto, `escena-prerenderizada` se ve mejor y exige menos.
 - Definir la acción: mirar, girar, recorrer o elegir. Una por escena.
 - Decidir la versión sin 3D: imagen, lista o color de fondo.
 
@@ -17,7 +17,7 @@ Construir escenas que se ven bien, responden a la mano y no castigan al teléfon
 
 **Ligero** por defecto; **estudio** solo si se pidió. Las plantillas traen los dos: `<html data-modo="estudio">` lo activa y `?modo=estudio` en la dirección permite comparar. Leer el modo con `modoEscenario()` para decidir detalle, luces y materiales.
 
-En ligero: material estándar o básico, una o dos luces, sombra solo si apoya el objeto, sin posproceso, sin motor de física, sin `transmission`. Para estudio, leer `references/modo-estudio.md`.
+En ligero: material estándar o básico, una o dos luces, sombra solo si apoya el objeto, sin posproceso, sin motor de física, sin `transmission`. Para estudio, leer `references/modo-estudio.md`: explica `assets/acabado.js` (enfoque, resplandor, viñeta y grano) y `scripts/hornear.py` (luz calculada en Blender).
 
 ## Punto de partida
 

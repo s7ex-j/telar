@@ -55,6 +55,7 @@ Aplica cuando la profundidad es 2 o 3. Decidirlo aquí y decirlo al usuario en u
 | Prioridad | Que la página cargue y responda rápido | Que la imagen sea excelente |
 
 - Usar **ligero** salvo que el usuario pida "estudio", "render profesional", "con GPU" o "calidad máxima". Que pida algo llamativo no basta: lo llamativo sale de la dirección, el color y el encuadre.
+- Si piden que se vea "de cine" pero el público es general, no saltar a estudio: `escena-prerenderizada` da esa calidad en ligero.
 - En **estudio**, leer `../escena-3d/references/modo-estudio.md`.
 - En los dos: el texto aparece antes que el 3D, el scroll es el nativo y hay una imagen fija para quien no pueda con la escena.
 
@@ -68,10 +69,11 @@ Aplica cuando la profundidad es 2 o 3. Decidirlo aquí y decirlo al usuario en u
 | Transiciones, gestos, 3D con CSS | `movimiento-ui` |
 | Objeto o galería en three.js | `escena-3d` |
 | Cámara que avanza con el scroll | `scroll-3d` |
+| Calidad de cine sin exigir GPU, modelos y texturas libres | `escena-prerenderizada` |
 | Telas, partículas, efectos propios | `shaders-particulas` |
 | Revisar algo ya hecho | `revision-interfaz` |
 
-Cargarlas con la herramienta Skill (`telar:nombre`) o, si no está, leer `../nombre/SKILL.md`. Usar las mínimas. Casi todo encargo pasa por `direccion-visual`, una de contenido y `revision-interfaz`.
+Cargarlas con la herramienta Skill (`telar:nombre`) o, si no está, leer `../nombre/SKILL.md`. Usar las mínimas. El resultado depende tanto del material como del código: con fotos, modelos o pinturas buenas, una página simple se ve profesional; sin ellas, ningún efecto alcanza. Resolver de dónde saldrán antes de construir (`../escena-prerenderizada/references/recursos-libres.md`). Casi todo encargo pasa por `direccion-visual`, una de contenido y `revision-interfaz`.
 
 ## 5. Construir en este orden
 

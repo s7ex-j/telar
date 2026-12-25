@@ -1,5 +1,12 @@
 # Cambios
 
+## 0.5.0 (25 de diciembre de 2026)
+
+- **Skill nueva, `escena-prerenderizada`:** películas hechas en Blender que avanzan con el scroll, con calidad de cine y sin exigir tarjeta gráfica. Incluye el reproductor `pelicula.js`, los scripts para renderizar y empacar, y una guía de modelos, texturas y pinturas de uso libre.
+- **Plantilla nueva:** taller de cámaras.
+- **Modo estudio:** `acabado.js` agrega enfoque, resplandor, viñeta y grano; `hornear.py` calcula en Blender la luz que rebota. El recorrido por salas usa ambos.
+- El escenario quita efectos antes de bajar la nitidez cuando el equipo no alcanza.
+
 ## 0.4.1 (25 de diciembre de 2026)
 
 - Las capturas fijas se reemplazan por clips de cada plantilla en uso, en AVIF animado.
