@@ -39,7 +39,22 @@ Una herramienta de trabajo diario rara vez pasa de 1 y 1. Una campaña o un port
 
 **Prueba de la dirección:** cambiar el nombre del negocio por el de otro rubro. Si el plan sigue sirviendo igual, es genérico: rehacer las líneas 1 y 2.
 
-## 3. Elegir las skills
+## 3. Elegir el modo
+
+Aplica cuando la profundidad es 2 o 3. Decidirlo aquí y decirlo al usuario en una línea.
+
+| | Ligero (por defecto) | Estudio |
+|---|---|---|
+| Para qué | Landings, negocios, portafolios | Piezas de exhibición, visores exigentes, experiencias inmersivas |
+| Quién lo ve | Cualquiera, en cualquier equipo | Público con tarjeta gráfica y buena conexión |
+| Técnicas | CSS 3D, imágenes ya renderizadas, un objeto WebGL sencillo | Materiales físicos, sombras finas, posproceso, muchos puntos |
+| Prioridad | Que la página cargue y responda rápido | Que la imagen sea excelente |
+
+- Usar **ligero** salvo que el usuario pida "estudio", "render profesional", "con GPU" o "calidad máxima". Que pida algo llamativo no basta: lo llamativo sale de la dirección, el color y el encuadre.
+- En **estudio**, leer `escena-3d/references/modo-estudio.md`.
+- En los dos: el texto aparece antes que el 3D, el scroll es el nativo y hay una imagen fija para quien no pueda con la escena.
+
+## 4. Elegir las skills
 
 | Hace falta | Skill |
 |---|---|
@@ -54,7 +69,7 @@ Una herramienta de trabajo diario rara vez pasa de 1 y 1. Una campaña o un port
 
 Usar las mínimas. Casi todo encargo pasa por `direccion-visual`, una de contenido y `revision-interfaz`.
 
-## 4. Construir en este orden
+## 5. Construir en este orden
 
 1. Contenido real en HTML semántico. Debe entenderse sin estilos.
 2. Tokens: colores, escala de letra, espacios, radios, duraciones.
@@ -62,7 +77,7 @@ Usar las mínimas. Casi todo encargo pasa por `direccion-visual`, una de conteni
 4. Estados: foco, carga, vacío, error, textos largos.
 5. Movimiento y 3D al final, sobre una página que ya funciona sin ellos.
 
-## 5. Cerrar
+## 6. Cerrar
 
 Usar `revision-interfaz`. Ver capturas propias antes de entregar; leer el código no basta. Corregir y repetir hasta que no queden errores.
 

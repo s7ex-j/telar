@@ -21,6 +21,16 @@ Después pide lo que necesitas con tus palabras. Claude elige la skill según el
 
 También puedes llamar una directamente, por ejemplo `/telar:escena-3d`. Hay más ejemplos en [la guía de uso](docs/uso.md).
 
+## Dos modos de 3D
+
+| | Ligero (por defecto) | Estudio |
+|---|---|---|
+| Pensado para | Landings y páginas de negocio | Piezas de exhibición y experiencias inmersivas |
+| Equipo del visitante | Cualquiera | Con tarjeta gráfica |
+| Cómo pedirlo | No hace falta | "En modo estudio", "render profesional" |
+
+Las cuatro plantillas con three.js traen ambos. Agrega `?modo=estudio` a la dirección para comparar. En los dos modos se ve primero una imagen fija, y esa imagen se queda si el equipo no puede con el 3D.
+
 ## Skills
 
 | Skill | Para qué |
@@ -37,7 +47,7 @@ También puedes llamar una directamente, por ejemplo `/telar:escena-3d`. Hay má
 
 ## Plantillas
 
-Cada una es un solo archivo HTML. Clona el repositorio y abre `index.html` para verlas; necesitan internet para cargar three.js y las fuentes.
+Cada una es un archivo HTML; las de three.js llevan al lado sus imágenes fijas. Clona el repositorio y abre `index.html` para verlas; necesitan internet para cargar three.js y las fuentes.
 
 | | |
 |---|---|
@@ -46,7 +56,7 @@ Cada una es un solo archivo HTML. Clona el repositorio y abre `index.html` para 
 
 La quinta es la tela de arriba, [tela viva](skills/shaders-particulas/assets/tela-viva.html).
 
-Las cuatro escenas con three.js comparten [`escenario.js`](skills/escena-3d/assets/escenario.js): baja la calidad si el equipo no alcanza, se detiene fuera de pantalla, respeta el movimiento reducido y deja un contenido útil si no hay WebGL.
+Las cuatro escenas con three.js comparten [`escenario.js`](skills/escena-3d/assets/escenario.js): elige el modo, baja la calidad si el equipo no alcanza, pasa a la imagen fija si aun así va lento, se detiene fuera de pantalla y respeta el movimiento reducido.
 
 ## Revisor
 

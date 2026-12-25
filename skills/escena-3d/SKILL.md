@@ -13,9 +13,15 @@ Construir escenas que se ven bien, responden a la mano y no castigan al teléfon
 - Definir la acción: mirar, girar, recorrer o elegir. Una por escena.
 - Decidir la versión sin 3D: imagen, lista o color de fondo.
 
+## Modo
+
+**Ligero** por defecto; **estudio** solo si se pidió. Las plantillas traen los dos: `<html data-modo="estudio">` lo activa y `?modo=estudio` en la dirección permite comparar. Leer el modo con `modoEscenario()` para decidir detalle, luces y materiales.
+
+En ligero: material estándar o básico, una o dos luces, sombra solo si apoya el objeto, sin posproceso, sin motor de física, sin `transmission`. Para estudio, leer `references/modo-estudio.md`.
+
 ## Punto de partida
 
-Usar `assets/escenario.js`. Resuelve tamaño, densidad adaptable, pausa fuera de pantalla, movimiento reducido, pérdida de contexto y limpieza.
+Usar `assets/escenario.js`. Resuelve tamaño, densidad adaptable, pausa fuera de pantalla, movimiento reducido, pérdida de contexto y limpieza. También decide cuándo no usar 3D: si el equipo no tiene aceleración gráfica o no llega a 25 cuadros por segundo, deja la imagen fija.
 
 ```js
 const e = crearEscenario({
@@ -27,6 +33,7 @@ if (e) { e.escena.add(objeto); e.iniciar(); } // null si no hay WebGL
 ```
 
 - `e.pedir()` tras cada interacción: con movimiento reducido no hay ciclo y solo se dibuja a pedido.
+- La imagen fija va como fondo CSS del lienzo y se quita con `.con-3d canvas { background: none }`. Es una captura de la propia escena, en WebP y de menos de 120 KB. Regenerarla al cambiar la escena.
 - `e.destruir()` al desmontar.
 - El archivo espera `THREE` en su ámbito. En un proyecto con empaquetador, agregar `import * as THREE from 'three'` arriba y `export` a la función. Para React, leer `references/react.md`.
 - Fijar la versión de three.js. Las plantillas usan 0.188.0.
@@ -61,11 +68,13 @@ if (e) { e.escena.add(objeto); e.iniciar(); } // null si no hay WebGL
 
 ## Presupuesto
 
-| | Móvil | Escritorio |
+| | Ligero | Estudio |
 |---|---|---|
-| Llamadas de dibujo | 100 | 300 |
-| Triángulos | 150 000 | 800 000 |
-| Texturas en memoria | 60 MB | 200 MB |
-| Descarga 3D | 2 MB | 5 MB |
+| Llamadas de dibujo | 50 | 300 |
+| Triángulos | 100 000 | 1 000 000 |
+| Luces con sombra | 2 | 5 |
+| Texturas en memoria | 40 MB | 250 MB |
+| Modelos y texturas a descargar | 1 MB | 8 MB |
+| Densidad de píxeles | 1.5 | 2 |
 
 Son topes de trabajo, no metas. Verificarlos con `renderer.info`. Para reducir modelos y corregir fallas, leer `references/rendimiento.md`.

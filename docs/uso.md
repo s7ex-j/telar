@@ -16,6 +16,13 @@ Tres datos cambian mucho el resultado:
 
 También puedes fijar la dosis de movimiento y de 3D, de 0 a 3: "movimiento 1, profundidad 0".
 
+## Elegir el modo de 3D
+
+- **Ligero:** es el normal. Claude lo usa si no dices nada.
+- **Estudio:** pídelo por su nombre: "hazlo en modo estudio". Conviene cuando el 3D es el producto y no un apoyo, y el público tiene buenos equipos.
+
+Para fijarlo en una página, escribe `<html lang="es" data-modo="estudio">`.
+
 ## Ejemplos
 
 | Pedido | Skills que intervienen |

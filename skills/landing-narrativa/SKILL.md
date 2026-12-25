@@ -53,6 +53,16 @@ No repetir la misma estructura dos veces seguidas. Texto a un lado e imagen al o
 - No inventar testimonios, clientes, premios ni cifras. Si faltan, dejar un espacio marcado y avisar.
 - Leer en voz alta. Quitar lo que nadie diría.
 
+## 3D en una landing
+
+Modo ligero por defecto. Subir un peldaño solo si el anterior no alcanza:
+
+1. **Imagen o video corto ya renderizado.** Calidad de estudio y costo casi nulo. Sirve si nadie necesita tocarlo.
+2. **CSS 3D.** Pantallas, tarjetas y capas (`movimiento-ui`).
+3. **Un objeto o escena WebGL sencilla** (`escena-3d`, `scroll-3d`, `shaders-particulas`). Una sola por página.
+
+El titular y el botón funcionan desde el primer segundo, sin esperar al 3D. Nada de pantallas de carga con porcentaje.
+
 ## Movimiento
 
 Elegir un momento protagonista y dejar quieto lo demás. Para cámara con scroll usar `scroll-3d`; para texto y capas, `movimiento-ui`. El contenido no espera a la animación: se lee aunque el script no cargue.

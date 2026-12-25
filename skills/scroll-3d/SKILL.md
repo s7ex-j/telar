@@ -51,6 +51,10 @@ Si la curva viene de Blender, exportar puntos y convertir ejes: `(x, y, z)` pasa
 
 Elegir según el tema. Un edificio se recorre; un reloj se abre.
 
+## Modo
+
+En ligero, dos luces acompañan a la cámara: una en la sala actual y otra en la siguiente. Cada sala nueva se enciende al acercarse. En estudio, cada sala tiene su foco y sus sombras finas. La plantilla trae ambos. Si el recorrido es fijo y muy detallado, un video corto por tramo puede verse mejor y costar menos.
+
 ## Reglas
 
 - No interceptar la rueda ni alargar el scroll para lucir el efecto.
