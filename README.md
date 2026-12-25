@@ -2,7 +2,7 @@
 
 Plugin para que Claude diseñe interfaces web con una idea propia en cada proyecto, también en 3D. Trae nueve skills, seis plantillas y herramientas de revisión.
 
-![Portada con un tejido 3D de rombos](docs/capturas/tela-viva.jpg)
+![Un tejido 3D cede bajo el cursor y se vuelve a tejer con otro diseño](docs/clips/tela-viva.avif)
 
 ## Instalar
 
@@ -20,6 +20,25 @@ Después pide lo que necesitas con tus palabras. Claude elige la skill según el
 - "Revisa esta página y dime qué falla"
 
 También puedes llamar una directamente, por ejemplo `/telar:escena-3d`. Hay más ejemplos en [la guía de uso](docs/uso.md).
+
+## Hecho con Telar
+
+[![Guitarra 3D que se rasguea y coloca los dedos en cada acorde del titular](docs/clips/mussc.avif)](https://s7ex-j.github.io/mussc/)
+
+[Mussc](https://s7ex-j.github.io/mussc/), una app para ensayar en grupo. La guitarra sigue los acordes del titular, suena y se rasguea con el cursor. Pesa unos 150 KB y se descarga después de la página.
+
+## Plantillas
+
+Todo lo que se ve está grabado de las plantillas en uso. Clona el repositorio y abre `index.html` para probarlas; las de three.js llevan al lado sus imágenes fijas y necesitan internet para cargar la biblioteca y las fuentes.
+
+| | |
+|---|---|
+| [![La cámara cruza salas de color al bajar](docs/clips/recorrido-salas.avif)](skills/scroll-3d/assets/recorrido-salas.html) **Recorrido por salas.** La cámara camina con el scroll. | [![Un anillo de afiches gira al arrastrarlo](docs/clips/anillo-afiches.avif)](skills/escena-3d/assets/anillo-afiches.html) **Anillo de afiches.** Se gira con la mano o el teclado. |
+| [![Un grano de café se deshace en puntos y forma una taza](docs/clips/grano-a-taza.avif)](skills/shaders-particulas/assets/grano-a-taza.html) **Del grano a la taza.** Miles de puntos que cambian de forma. | [![Una pantalla se separa en capas al bajar](docs/clips/capas-interfaz.avif)](skills/movimiento-ui/assets/capas-interfaz.html) **Capas de una interfaz.** 3D solo con CSS. |
+
+La quinta es la tela de arriba, [tela viva](skills/shaders-particulas/assets/tela-viva.html). Además, [secciones](skills/landing-narrativa/assets/secciones.html) reúne seis formas de sección para armar una landing completa sin 3D.
+
+Las cuatro escenas con three.js comparten [`arranque.js`](skills/escena-3d/assets/arranque.js), que evita la descarga en equipos sin GPU, y [`escenario.js`](skills/escena-3d/assets/escenario.js): elige el modo, se detiene cuando nadie interactúa, baja la calidad si el equipo no alcanza, pasa a la imagen fija si aun así va lento, se detiene fuera de pantalla y respeta el movimiento reducido.
 
 ## Dos modos de 3D
 
@@ -45,19 +64,6 @@ Las cuatro plantillas con three.js traen ambos. Agrega `?modo=estudio` a la dire
 | `shaders-particulas` | Telas, partículas y efectos en la GPU |
 | `revision-interfaz` | Revisión automática y crítica con capturas |
 
-## Plantillas
-
-Cada una es un archivo HTML; las de three.js llevan al lado sus imágenes fijas. Clona el repositorio y abre `index.html` para verlas; necesitan internet para cargar three.js y las fuentes.
-
-| | |
-|---|---|
-| [![Sala naranja con una tinaja](docs/capturas/recorrido-salas.jpg)](skills/scroll-3d/assets/recorrido-salas.html) **Recorrido por salas.** La cámara camina con el scroll. | [![Anillo de afiches](docs/capturas/anillo-afiches.jpg)](skills/escena-3d/assets/anillo-afiches.html) **Anillo de afiches.** Se gira con la mano o el teclado. |
-| [![Taza hecha de puntos](docs/capturas/grano-a-taza.jpg)](skills/shaders-particulas/assets/grano-a-taza.html) **Del grano a la taza.** Miles de puntos que cambian de forma. | [![Pantalla separada en capas](docs/capturas/capas-interfaz.jpg)](skills/movimiento-ui/assets/capas-interfaz.html) **Capas de una interfaz.** 3D solo con CSS. |
-
-La quinta es la tela de arriba, [tela viva](skills/shaders-particulas/assets/tela-viva.html). Además, [secciones](skills/landing-narrativa/assets/secciones.html) reúne seis formas de sección para armar una landing completa sin 3D.
-
-Las cuatro escenas con three.js comparten [`arranque.js`](skills/escena-3d/assets/arranque.js), que evita la descarga en equipos sin GPU, y [`escenario.js`](skills/escena-3d/assets/escenario.js): elige el modo, se detiene cuando nadie interactúa, baja la calidad si el equipo no alcanza, pasa a la imagen fija si aun así va lento, se detiene fuera de pantalla y respeta el movimiento reducido.
-
 ## Revisar
 
 Son dos herramientas que se complementan:
@@ -67,7 +73,7 @@ node skills/revision-interfaz/scripts/revisar.mjs mi-proyecto/src   # lee el có
 node skills/revision-interfaz/scripts/mirar.mjs pagina.html         # abre la página
 ```
 
-- **`revisar`** Busca 31 problemas de accesibilidad, rendimiento, 3D y aspecto genérico. Solo necesita Node 18.
+- **`revisar`** busca 31 problemas de accesibilidad, rendimiento, 3D y aspecto genérico. Solo necesita Node 18.
 - **`mirar`** captura la página en cuatro vistas y mide desbordes, contraste, nombres accesibles, áreas de toque, imágenes rotas y errores. Necesita Playwright.
 
 Los errores hacen fallar ambos comandos, así que sirven en integración continua.

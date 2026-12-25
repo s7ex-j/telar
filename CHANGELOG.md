@@ -1,5 +1,11 @@
 # Cambios
 
+## 0.4.1 (25 de diciembre de 2026)
+
+- Las capturas fijas se reemplazan por clips de cada plantilla en uso, en AVIF animado.
+- Se agrega Mussc, la primera página completa hecha con Telar.
+- Del grano a la taza: la montaña ya no toca el texto.
+
 ## 0.4.0 (25 de diciembre de 2026)
 
 - `mirar.mjs` mide el contraste y los nombres accesibles sobre la página ya dibujada.

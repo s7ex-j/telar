@@ -14,6 +14,7 @@ header { padding:clamp(1.25rem,4vw,3.5rem); display:grid; grid-template-columns:
 h1 { grid-column:1/-1; font:900 clamp(4rem,20.5vw,24rem)/.72 "Anybody",system-ui,sans-serif; font-stretch:150%; letter-spacing:-.05em; margin-left:-.04em; padding-top:.12em }
 .lema { font-size:clamp(1.25rem,2vw,1.625rem); line-height:1.35; max-width:32ch; text-wrap:balance }
 pre { font:500 .9375rem/1.7 ui-monospace,Consolas,monospace; background:#6b0a27; padding:1rem 1.25rem; overflow-x:auto }
+#pausa { justify-self:start; min-height:2.75rem; padding:0 1.1rem; border:2px solid #fff; background:none; color:#fff; font:600 1rem "Instrument Sans",system-ui,sans-serif; cursor:pointer } #pausa:hover { background:#fff; color:#6b0a27 } #pausa:focus-visible { outline:3px solid #fff; outline-offset:3px }
 .franja { --f:#1b2558; --t:#fff; display:grid; grid-template-columns:minmax(0,2fr) minmax(0,3fr); background:var(--f); color:var(--t); text-decoration:none; overflow:hidden }
 .franja div { padding:clamp(1.25rem,4vw,3.5rem); display:flex; flex-direction:column; justify-content:space-between; gap:2rem }
 .franja h2 { font:800 clamp(1.75rem,3.4vw,3.25rem)/1 "Anybody",system-ui,sans-serif; font-stretch:115%; letter-spacing:-.02em; text-wrap:balance }
@@ -32,13 +33,26 @@ pre { font:500 .9375rem/1.7 ui-monospace,Consolas,monospace; background:#6b0a27;
   <p class="lema">Skills para que Claude diseñe interfaces web con una idea propia en cada proyecto. También en 3D.</p>
   <pre>/plugin marketplace add s7ex-j/telar
 /plugin install telar@telar</pre>
+  <button type="button" id="pausa" hidden>Detener los clips</button>
 </header>
 <main>
-  <a class="franja" href="skills/shaders-particulas/assets/tela-viva.html"><div><h2>Una tela que cede bajo el cursor</h2><p>Hilos calculados en la GPU. Al cambiar de diseño se vuelve a tejer fila por fila. <strong>Abrir la tela</strong></p></div><img src="docs/capturas/tela-viva.jpg" width="1440" height="900" alt="Portada de un taller textil con un tejido de rombos rojos, azules y amarillos"></a>
-  <a class="franja" style="--f:#5b1730" href="skills/scroll-3d/assets/recorrido-salas.html"><div><h2>Un recorrido que camina con el scroll</h2><p>Cuatro salas unidas por arcos, con una parada para leer en cada una. <strong>Entrar a las salas</strong></p></div><img src="docs/capturas/recorrido-salas.jpg" width="1440" height="900" loading="lazy" alt="Sala naranja con una tinaja de barro y un arco que da a otras salas de color"></a>
-  <a class="franja" style="--f:#f4b41a;--t:#16130b" href="skills/escena-3d/assets/anillo-afiches.html"><div><h2>Doce afiches en un anillo</h2><p>Se gira con la mano, con flechas o con botones, y siempre se asienta en uno. <strong>Girar el anillo</strong></p></div><img src="docs/capturas/anillo-afiches.jpg" width="1440" height="900" loading="lazy" alt="Anillo de afiches de cine ilustrados sobre fondo amarillo"></a>
-  <a class="franja" style="--f:#0f3a36" href="skills/shaders-particulas/assets/grano-a-taza.html"><div><h2>Del grano a la taza, punto por punto</h2><p>Una nube que cambia de forma mientras se cuenta la historia. <strong>Ver el cambio</strong></p></div><img src="docs/capturas/grano-a-taza.jpg" width="1440" height="900" loading="lazy" alt="Taza de café con platillo y vapor formada por miles de puntos"></a>
-  <a class="franja" style="--f:#d9e4f5;--t:#0c1f3f" href="skills/movimiento-ui/assets/capas-interfaz.html"><div><h2>Una pantalla separada en capas</h2><p>3D hecho solo con CSS: el texto sigue siendo texto. <strong>Separar las capas</strong></p></div><img src="docs/capturas/capas-interfaz.jpg" width="1440" height="900" loading="lazy" alt="Pantalla de caja de un restaurante abierta en capas flotantes"></a>
+  <a class="franja" href="skills/shaders-particulas/assets/tela-viva.html"><div><h2>Una tela que cede bajo el cursor</h2><p>Hilos calculados en la GPU. Al cambiar de diseño se vuelve a tejer fila por fila. <strong>Abrir la tela</strong></p></div><img src="docs/clips/tela-viva-quieta.webp" data-clip="docs/clips/tela-viva.avif" width="960" height="600" alt="Portada de un taller textil con un tejido de rombos rojos, azules y amarillos"></a>
+  <a class="franja" style="--f:#5b1730" href="skills/scroll-3d/assets/recorrido-salas.html"><div><h2>Un recorrido que camina con el scroll</h2><p>Cuatro salas unidas por arcos, con una parada para leer en cada una. <strong>Entrar a las salas</strong></p></div><img src="docs/clips/recorrido-salas-quieta.webp" data-clip="docs/clips/recorrido-salas.avif" width="960" height="600" loading="lazy" alt="Sala naranja con una tinaja de barro y un arco que da a otras salas de color"></a>
+  <a class="franja" style="--f:#f4b41a;--t:#16130b" href="skills/escena-3d/assets/anillo-afiches.html"><div><h2>Doce afiches en un anillo</h2><p>Se gira con la mano, con flechas o con botones, y siempre se asienta en uno. <strong>Girar el anillo</strong></p></div><img src="docs/clips/anillo-afiches-quieta.webp" data-clip="docs/clips/anillo-afiches.avif" width="960" height="600" loading="lazy" alt="Anillo de afiches de cine ilustrados sobre fondo amarillo"></a>
+  <a class="franja" style="--f:#0f3a36" href="skills/shaders-particulas/assets/grano-a-taza.html"><div><h2>Del grano a la taza, punto por punto</h2><p>Una nube que cambia de forma mientras se cuenta la historia. <strong>Ver el cambio</strong></p></div><img src="docs/clips/grano-a-taza-quieta.webp" data-clip="docs/clips/grano-a-taza.avif" width="960" height="600" loading="lazy" alt="Taza de café con platillo y vapor formada por miles de puntos"></a>
+  <a class="franja" style="--f:#d9e4f5;--t:#0c1f3f" href="skills/movimiento-ui/assets/capas-interfaz.html"><div><h2>Una pantalla separada en capas</h2><p>3D hecho solo con CSS: el texto sigue siendo texto. <strong>Separar las capas</strong></p></div><img src="docs/clips/capas-interfaz-quieta.webp" data-clip="docs/clips/capas-interfaz.avif" width="960" height="600" loading="lazy" alt="Pantalla de caja de un restaurante abierta en capas flotantes"></a>
+  <a class="franja" style="--f:#ffe14d;--t:#16181d" href="https://s7ex-j.github.io/mussc/"><div><h2>Y una página real: Mussc</h2><p>La guitarra sigue los acordes del titular y se rasguea con el cursor. <strong>Visitar Mussc</strong></p></div><img src="docs/clips/mussc-quieta.webp" data-clip="docs/clips/mussc.avif" width="960" height="600" loading="lazy" alt="Portada amarilla con una guitarra negra y los acordes sobre cada palabra del titular"></a>
 </main>
+<script>
+// Los clips corren solo mientras se ven. Con movimiento reducido no arrancan, y siempre se pueden detener.
+const clips = [...document.querySelectorAll('[data-clip]')], boton = document.getElementById('pausa');
+let corre = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+const poner = (img, si) => { img.dataset.quieta ??= img.getAttribute('src'); const ruta = si ? img.dataset.clip : img.dataset.quieta; if (img.getAttribute('src') !== ruta) img.src = ruta; };
+const vista = new IntersectionObserver((es) => es.forEach((e) => { e.target.dataset.cerca = e.isIntersecting ? 1 : ''; poner(e.target, corre && e.isIntersecting); }), { rootMargin: '150px' });
+clips.forEach((c) => vista.observe(c));
+const texto = () => { boton.textContent = corre ? 'Detener los clips' : 'Reproducir los clips'; };
+boton.hidden = false; texto();
+boton.onclick = () => { corre = !corre; texto(); clips.forEach((c) => poner(c, corre && !!c.dataset.cerca)); };
+</script>
 </body>
 </html>

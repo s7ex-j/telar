@@ -23,7 +23,7 @@ for (const s of skills) test(`skill ${s}`, () => {
 test('la documentación dice lo que hay', () => {
   const l = leer('README.md');
   for (const s of skills) assert.ok(l.includes(`\`${s}\``), `falta ${s} en el README`);
-  assert.ok(l.includes(`Busca ${REGLAS.length} problemas`), `son ${REGLAS.length} reglas`);
+  assert.ok(l.includes(`busca ${REGLAS.length} problemas`), `son ${REGLAS.length} reglas`);
   for (const [, ruta] of l.matchAll(/\]\((?!https?:)([^)#]+)\)/g)) assert.ok(existsSync(join(raiz, ruta)), `enlace roto: ${ruta}`);
 });
 test('versiones iguales', () => assert.equal(JSON.parse(leer('package.json')).version, JSON.parse(leer('.claude-plugin/plugin.json')).version));

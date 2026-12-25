@@ -315,9 +315,9 @@ const e = crearEscenario({
     u.uFase.value = fase; u.uT.value = reducido ? 0 : t;
     const angosto = ancho < 760, corre = Math.min(2.1, ancho / alto * 1.15);
     lado = Math.cos(fase * Math.PI); // derecha, izquierda, derecha
-    nube.position.set(angosto ? 0 : lado * corre * (1 + .12 * Math.max(0, -lado)), angosto ? 1.15 : fase > 1 ? -.25 * (fase - 1) : 0, 0);
+    nube.position.set(angosto ? 0 : lado * corre * (1 + .2 * Math.max(0, -lado)), angosto ? 1.15 : fase > 1 ? -.25 * (fase - 1) : 0, 0);
     const cerro = 1 - Math.min(1, Math.abs(fase - 1)); // la montaña es más ancha que las otras formas
-    nube.scale.setScalar((angosto ? .62 : 1) * (1 - cerro * (angosto ? .1 : .16)));
+    nube.scale.setScalar((angosto ? .62 : 1) * (1 - cerro * (angosto ? .1 : .27)));
     nube.rotation.set(.12 + .2 * Math.min(1, fase), (reducido ? 0 : Math.sin(t * .25) * .22) + (fase < 1 ? (1 - fase) * -.35 : 0) - Math.max(0, fase - 1) * .45, 0);
   },
 });
