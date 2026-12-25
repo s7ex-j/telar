@@ -13,7 +13,7 @@ Encontrar lo que falla, ordenarlo por daño y corregirlo.
 node "${CLAUDE_PLUGIN_ROOT}/skills/revision-interfaz/scripts/revisar.mjs" <archivo o carpeta>
 ```
 
-Si la variable no existe, usar la ruta de `scripts/revisar.mjs` junto a este archivo. Requiere Node 18 o superior y nada más. Opciones: `--json`, `--solo-errores`.
+Si la variable no existe, usar la ruta de `scripts/revisar.mjs` junto a este archivo. Requiere Node 18 o superior y nada más. Opciones: `--json`, `--solo-errores`, `--todo`. Muestra tres lugares por regla y omite archivos compilados: apuntarlo al código fuente, no a la carpeta publicada.
 
 - **Error:** alguien no podrá usar la página. Corregir siempre.
 - **Aviso:** rinde mal o se siente mal. Corregir salvo razón concreta.
@@ -29,7 +29,7 @@ El revisor lee código, no ve la página. Mide contraste solo cuando texto y fon
 node "${CLAUDE_PLUGIN_ROOT}/skills/revision-interfaz/scripts/mirar.mjs" <archivo.html o http://localhost:3000>
 ```
 
-`scripts/mirar.mjs` captura celular, tableta, escritorio y movimiento reducido, y mide desbordes, áreas de toque, títulos, imágenes rotas y errores de JavaScript. Necesita Playwright. Después, abrir las capturas y mirarlas una por una.
+`scripts/mirar.mjs` captura celular, tableta, escritorio y movimiento reducido, y mide desbordes, contraste real, nombres accesibles, áreas de toque, títulos, imágenes rotas y errores de JavaScript. No opina del contraste sobre imágenes o lienzos: mirarlo en la captura. Necesita Playwright. Después, abrir las capturas y mirarlas una por una.
 
 Un navegador de pruebas no suele tener GPU: en páginas 3D mostrará la imagen fija. Revisar la escena viva en un navegador normal o decir que falta.
 

@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Revisor de interfaces de Telar. Sin dependencias.
-// node revisar.mjs <archivo|carpeta>... [--json] [--solo-errores]
+// node revisar.mjs <archivo|carpeta>... [--json] [--solo-errores] [--todo]
+// Muestra hasta 3 lugares por regla (--todo los muestra todos) y omite archivos ya compilados.
 // Sale con código 1 si hay errores. Para silenciar una línea: comentario "telar-ignora <regla>" en ella o en la anterior.
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, extname, relative } from 'node:path';
@@ -43,6 +44,7 @@ const tiene = (e, ...n) => n.some((x) => new RegExp(`(?:^|\\s)${x}(?=[\\s=/]|$)`
 const valor = (e, n) => e.atr.match(new RegExp(`(?:^|\\s)${n}\\s*=\\s*[{]?["'\`]?([^"'\`}\\s>]+)`, 'i'))?.[1];
 const etiqueta = (nombres, falla) => function* (a) { for (const e of etiquetas(a)) if (nombres.includes(e.nombre) && falla(e, a)) yield e.i; };
 /** ¿Hay algo que un lector de pantalla pueda leer? Un componente propio (<Icono/>) cuenta como icono. */
+// Un elemento vacío con id suele llenarse desde JavaScript: eso lo comprueba mirar.mjs en la página dibujada.
 const mudo = (e) => !tiene(e, 'aria-label', 'aria-labelledby', 'title') && !e.dentro
   .replace(/<svg[\s\S]*?<\/svg>/g, (x) => (/<title|aria-label/.test(x) ? 'x' : ''))
   .replace(/<img\b[^>]*\balt\s*=\s*["'][^"']+["'][^>]*>/g, 'x').replace(/<[^>]*aria-label[^>]*>/g, 'x')
@@ -89,16 +91,16 @@ export const REGLAS = [
     }
   } },
   { id: 'imagen-sin-alt', nivel: 'error', marcado: true, que: 'Imagen sin alt. Si es decorativa, usa alt="".', busca: etiqueta(['img'], (e) => !tiene(e, 'alt')) },
-  { id: 'boton-sin-nombre', nivel: 'error', marcado: true, que: 'Botón solo con icono y sin nombre accesible.', busca: etiqueta(['button'], (e) => !e.sola && mudo(e)) },
+  { id: 'boton-sin-nombre', nivel: 'error', marcado: true, que: 'Botón solo con icono y sin nombre accesible.', busca: etiqueta(['button'], (e) => !e.sola && !(tiene(e, 'id') && !e.dentro.trim()) && mudo(e)) },
   { id: 'campo-sin-etiqueta', nivel: 'error', marcado: true, que: 'Campo sin etiqueta. El placeholder no cuenta: desaparece al escribir.', busca: etiqueta(['input', 'textarea', 'select'], (e, a) => {
-    if (/^(hidden|submit|button|reset|image)$/i.test(valor(e, 'type') ?? '') || tiene(e, 'aria-label', 'aria-labelledby', 'title')) return false;
+    if (/^(hidden|submit|button|reset|image)$/i.test(valor(e, 'type') ?? '') || tiene(e, 'hidden', 'aria-label', 'aria-labelledby', 'title')) return false;
     const antes = a.limpio.slice(0, e.i);
     if (antes.lastIndexOf('<label') > antes.lastIndexOf('</label')) return false;
     const id = valor(e, 'id');
     return !(id && new RegExp(`(?:for|htmlFor)\\s*=\\s*[{]?["'\`]?${id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?=["'\`}\\s>])`).test(a.limpio));
   }) },
   { id: 'div-boton', nivel: 'error', marcado: true, que: 'Elemento con clic que no se alcanza con teclado. Usa <button>.', busca: etiqueta(['div', 'span', 'li', 'p', 'section'], (e) => /(?:^|\s)(?:onclick|onClick|@click|v-on:click|on:click)\s*=/.test(e.atr) && !tiene(e, 'role')) },
-  { id: 'enlace-sin-nombre', nivel: 'error', marcado: true, que: 'Enlace solo con icono y sin nombre accesible.', busca: etiqueta(['a'], (e) => tiene(e, 'href') && !e.sola && mudo(e)) },
+  { id: 'enlace-sin-nombre', nivel: 'error', marcado: true, que: 'Enlace solo con icono y sin nombre accesible.', busca: etiqueta(['a'], (e) => tiene(e, 'href') && !e.sola && !(tiene(e, 'id') && !e.dentro.trim()) && mudo(e)) },
   { id: 'tabindex-positivo', nivel: 'error', marcado: true, que: 'tabindex mayor que 0 altera el orden del teclado en toda la página.', busca: function* (a) { for (const e of etiquetas(a)) if (Number(valor(e, 'tabindex')) > 0) yield e.i; } },
   { id: 'pegar-bloqueado', nivel: 'error', que: 'Se bloquea el pegado: rompe gestores de contraseñas.', busca: simple(/onpaste\s*=\s*["'{][^"'}]*(?:preventDefault|return false)|addEventListener\(\s*['"]paste['"][^)]*preventDefault/gi) },
   { id: 'sin-idioma', nivel: 'error', marcado: true, que: '<html> sin lang: los lectores de pantalla pronuncian mal.', busca: etiqueta(['html', 'Html'], (e) => !tiene(e, 'lang')) },
@@ -144,13 +146,16 @@ export const REGLAS = [
 ];
 
 export function revisarTexto(ruta, texto) {
-  const a = { ruta, texto, limpio: sinComentarios(texto) }, lineas = texto.split('\n'), salida = [];
+  const a = { ruta, texto, limpio: sinComentarios(texto) }, lineas = texto.split('\n'), salida = [], vistos = new Set();
   for (const r of REGLAS) {
     if (r.proyecto || (r.marcado && !MARCADO.test(ruta))) continue;
     for (const i of r.busca(a)) {
       const linea = lineaDe(a.limpio, i + (a.limpio.slice(i).match(/^\s*/)[0].length));
       const cerca = `${lineas[linea - 2] ?? ''}\n${lineas[linea - 1]}`;
       if (new RegExp(`telar-ignora[^\\n]*\\b${r.id}\\b`).test(cerca)) continue;
+      const repetido = `${r.id}:${r.id === 'zoom-bloqueado' ? linea : i}`; // el viewport puede fallar por dos motivos en una línea
+      if (vistos.has(repetido)) continue;
+      vistos.add(repetido);
       salida.push({ ruta, linea, regla: r.id, nivel: r.nivel, que: r.que });
     }
   }
@@ -166,6 +171,9 @@ export function revisar(archivos) { // [{ ruta, texto }]
   }
   return salida;
 }
+/** Código que nadie edita a mano: con huella en el nombre o con líneas enormes. Revisarlo solo repite lo del original. */
+export const compilado = (ruta, texto) => /\.(js|mjs|css)$/.test(ruta) && (/[-.](?=[\w-]*\d)[\w-]{8,}\.(js|mjs|css)$/.test(ruta) || texto.split('\n').some((l) => l.length > 5000));
+
 function juntar(ruta) {
   const s = statSync(ruta);
   if (s.isFile()) return [ruta];
@@ -178,15 +186,22 @@ function juntar(ruta) {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const args = process.argv.slice(2), rutas = args.filter((x) => !x.startsWith('--'));
   if (!rutas.length) { console.error('Uso: node revisar.mjs <archivo|carpeta>... [--json] [--solo-errores]'); process.exit(2); }
-  const archivos = rutas.flatMap(juntar).map((ruta) => ({ ruta: relative(process.cwd(), ruta) || ruta, texto: readFileSync(ruta, 'utf8') }));
+  const todosLosArchivos = rutas.flatMap(juntar).map((ruta) => ({ ruta: relative(process.cwd(), ruta) || ruta, texto: readFileSync(ruta, 'utf8') }));
+  const archivos = todosLosArchivos.filter((f) => !compilado(f.ruta, f.texto)), omitidos = todosLosArchivos.length - archivos.length;
   let h = revisar(archivos);
   if (args.includes('--solo-errores')) h = h.filter((x) => x.nivel === 'error');
   if (args.includes('--json')) console.log(JSON.stringify(h, null, 2));
   else {
     const orden = { error: 0, aviso: 1, consejo: 2 };
-    for (const x of h.sort((p, q) => orden[p.nivel] - orden[q.nivel] || p.ruta.localeCompare(q.ruta) || p.linea - q.linea)) console.log(`${x.nivel.padEnd(8)} ${x.ruta}:${x.linea}  ${x.regla}\n         ${x.que}`);
+    const grupos = Map.groupBy ? Map.groupBy(h, (x) => x.regla) : h.reduce((m, x) => m.set(x.regla, [...(m.get(x.regla) ?? []), x]), new Map());
+    for (const [regla, g] of [...grupos].sort(([, p], [, q]) => orden[p[0].nivel] - orden[q[0].nivel] || q.length - p.length)) {
+      console.log(`${g[0].nivel}  ${regla}${g.length > 1 ? ` (${g.length})` : ''}\n  ${g[0].que}`);
+      const muestra = args.includes('--todo') ? g : g.slice(0, 3);
+      for (const x of muestra) console.log(`    ${x.ruta}:${x.linea}`);
+      if (g.length > muestra.length) console.log(`    y ${g.length - muestra.length} más`);
+    }
     const n = (k) => h.filter((x) => x.nivel === k).length;
-    console.log(`\n${archivos.length} archivos. Errores: ${n('error')}. Avisos: ${n('aviso')}. Consejos: ${n('consejo')}.`);
+    console.log(`\n${archivos.length} archivo${archivos.length === 1 ? '' : 's'}. Errores: ${n('error')}. Avisos: ${n('aviso')}. Consejos: ${n('consejo')}.${omitidos ? ` Omitidos por estar compilados: ${omitidos}.` : ''}`);
   }
   process.exit(h.some((x) => x.nivel === 'error') ? 1 : 0);
 }

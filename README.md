@@ -68,7 +68,7 @@ node skills/revision-interfaz/scripts/mirar.mjs pagina.html         # abre la p�
 ```
 
 - **`revisar`** Busca 31 problemas de accesibilidad, rendimiento, 3D y aspecto genérico. Solo necesita Node 18.
-- **`mirar`** captura la página en cuatro vistas y mide desbordes, áreas de toque, imágenes rotas y errores. Necesita Playwright.
+- **`mirar`** captura la página en cuatro vistas y mide desbordes, contraste, nombres accesibles, áreas de toque, imágenes rotas y errores. Necesita Playwright.
 
 Los errores hacen fallar ambos comandos, así que sirven en integración continua.
 

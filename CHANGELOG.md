@@ -1,5 +1,11 @@
 # Cambios
 
+## 0.4.0 (25 de diciembre de 2026)
+
+- `mirar.mjs` mide el contraste y los nombres accesibles sobre la página ya dibujada.
+- `revisar.mjs` agrupa los hallazgos por regla, omite archivos compilados y deja de acusar campos ocultos y elementos que se llenan con JavaScript.
+- Verificadas en un navegador todas las recetas GLSL y el ejemplo de React.
+
 ## 0.3.0 (24 de diciembre de 2026)
 
 Resultado de una auditoría completa.

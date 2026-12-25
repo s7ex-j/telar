@@ -46,6 +46,38 @@ function medir(tactil) {
     const r = e.getBoundingClientRect(), caja = e.closest('label')?.getBoundingClientRect() ?? r;
     if (Math.max(r.height, caja.height) < minimo - 0.5 || Math.max(r.width, caja.width) < minimo - 0.5) h.push(`aviso: área de toque de ${Math.round(r.width)}×${Math.round(r.height)} px en ${quien(e)}; mínimo ${minimo}`);
   }
+  // Nombres accesibles, ya con lo que JavaScript haya escrito.
+  for (const e of document.querySelectorAll('a[href],button,[role=button],input,select,textarea')) {
+    if (!visible(e) || /^(hidden|submit|button|reset)$/.test(e.type) && e.matches('input')) continue;
+    const ref = e.getAttribute('aria-labelledby')?.split(' ').some((id) => document.getElementById(id)?.textContent.trim());
+    const nombre = e.getAttribute('aria-label')?.trim() || ref || e.title || [...(e.labels ?? [])].some((l) => l.textContent.trim())
+      || (!e.matches('input,select,textarea') && (e.textContent.trim() || e.querySelector('img[alt]:not([alt=""]),svg title,[aria-label]')));
+    if (!nombre) h.push(`error: sin nombre accesible: ${e.outerHTML.replace(/\s+/g, ' ').slice(0, 70)}`);
+  }
+  // Contraste con los colores que de verdad se pintan. Si detrás hay imagen, lienzo o transparencia, no opina.
+  const pincel = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true });
+  const color = (c) => { pincel.clearRect(0, 0, 1, 1); pincel.fillStyle = c; pincel.fillRect(0, 0, 1, 1); return [...pincel.getImageData(0, 0, 1, 1).data]; };
+  const luz = (c) => c.slice(0, 3).map((x) => (x /= 255) <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4).reduce((t, x, k) => t + x * [0.2126, 0.7152, 0.0722][k], 0);
+  const fijos = [...document.querySelectorAll('canvas,video')].map((e) => e.getBoundingClientRect());
+  const vistos = new Set(), nodos = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  while (nodos.nextNode()) {
+    const e = nodos.currentNode.parentElement;
+    if (!nodos.currentNode.data.trim() || vistos.has(e) || !visible(e) || e.closest('script,style,noscript,svg,canvas,[disabled],[aria-disabled=true]')) continue;
+    vistos.add(e);
+    let fondo = null, dudoso = false;
+    for (let p = e; p && !fondo && !dudoso; p = p.parentElement) {
+      const s = getComputedStyle(p), c = color(s.backgroundColor);
+      if (s.backgroundImage !== 'none' || Number(s.opacity) < 1) dudoso = true;
+      else if (c[3] === 255) fondo = c;
+      else if (c[3] > 0) dudoso = true;
+    }
+    const r = e.getBoundingClientRect(), s = getComputedStyle(e), texto = color(s.color);
+    const propio = (() => { for (let p = e; p && p !== document.body; p = p.parentElement) if (color(getComputedStyle(p).backgroundColor)[3] === 255) return true; return false; })();
+    if (dudoso || texto[3] < 255 || (!propio && fijos.some((f) => f.left < r.right && f.right > r.left))) continue;
+    const [a, b] = [luz(texto), luz(fondo ?? [255, 255, 255])].sort((x, y) => y - x), k = (a + 0.05) / (b + 0.05), px = parseFloat(s.fontSize);
+    const pide = px >= 24 || (px >= 18.66 && Number(s.fontWeight) >= 700) ? 3 : 4.5;
+    if (k < pide) h.push(`error: contraste ${k.toFixed(1)}:1 en ${quien(e)}; necesita ${pide}:1`);
+  }
   for (const i of document.images) if (i.complete && !i.naturalWidth && i.src) h.push(`error: imagen rota ${i.src.split('/').pop()}`);
   for (const e of document.querySelectorAll('h1,h2,h3,p,a,button')) if (visible(e) && e.scrollWidth > e.clientWidth + 2 && getComputedStyle(e).overflowX === 'hidden') h.push(`aviso: texto cortado en ${quien(e)}`);
   return h;
@@ -65,9 +97,9 @@ for (const v of VISTAS) {
     await p.waitForTimeout(900);
     await p.screenshot({ path: join(salida, `${v.n}-${y}.jpg`), type: 'jpeg', quality: 80 });
   }
-  const todo = [...new Set([...consola, ...lista])];
+  const todo = [...new Set([...consola, ...lista])].sort((a, b) => b.startsWith('error') - a.startsWith('error'));
   errores += todo.filter((x) => x.startsWith('error')).length;
-  console.log(`\n${v.n} (${v.width}×${v.height}): ${todo.length ? '' : 'sin hallazgos'}`); todo.forEach((x) => console.log(`  ${x}`));
+  console.log(`\n${v.n} (${v.width}×${v.height}): ${todo.length ? '' : 'sin hallazgos'}`); todo.slice(0, 20).forEach((x) => console.log(`  ${x}`)); if (todo.length > 20) console.log(`  y ${todo.length - 20} más`);
   await ctx.close();
 }
 await navegador.close();

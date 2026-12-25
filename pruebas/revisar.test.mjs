@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { revisar, revisarTexto, contraste, aRgb, REGLAS } from '../skills/revision-interfaz/scripts/revisar.mjs';
+import { revisar, revisarTexto, contraste, aRgb, compilado, REGLAS } from '../skills/revision-interfaz/scripts/revisar.mjs';
 
 const ids = (texto, ruta = 'x.html') => revisarTexto(ruta, texto).map((h) => h.regla);
 // [regla, lo que debe marcar, lo que no debe marcar, archivo]
@@ -73,3 +73,13 @@ test('conversión de color contra valores conocidos', () => {
   cerca('oklch(62.796% 0.25768 29.234)', '#ff0000'); cerca('oklch(45.201% 0.31321 264.05)', '#0000ff'); cerca('hsl(120 100% 25%)', '#008000');
 });
 test('foco con anillo de Tailwind es válido', () => assert.deepEqual(ids('<a href="/" className="outline-none focus:ring-2">Ir</a>', 'x.jsx'), []));
+
+test('casos tomados de proyectos reales', () => {
+  assert.deepEqual(ids('<input type="file" id="foto" accept="image/*" hidden>'), []);
+  assert.deepEqual(ids('<a id="marca" href="#inicio"></a>'), []);
+  assert.equal(ids('<meta name="viewport" content="maximum-scale=1, user-scalable=no">').length, 1);
+});
+test('distingue archivos compilados', () => {
+  assert.ok(compilado('assets/index-DU8yalzm.js', '')); assert.ok(compilado('a.css', 'x'.repeat(6000)));
+  assert.ok(!compilado('src/mi-componente.js', 'a')); assert.ok(!compilado('css/app-escritorio.css', 'a')); assert.ok(!compilado('pagina.html', 'x'.repeat(6000)));
+});
