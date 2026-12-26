@@ -1,6 +1,6 @@
 """Película de la plantilla taller-camaras.html. Sirve de ejemplo de una escena para rodar.py.
 
-  python3 taller-camaras.py AntiqueCamera.glb salida/            la película completa (horas sin tarjeta gráfica)
+  python3 taller-camaras.py AntiqueCamera.glb salida/            la película completa (varias horas sin tarjeta gráfica)
   python3 taller-camaras.py AntiqueCamera.glb salida/ --prueba   ocho momentos en chico, para revisar luz y encuadre
 
 Cambios al modelo: se retira el lente y en su lugar va un diafragma de nueve hojas que se abre, con vidrio delante y luz detrás.
@@ -101,5 +101,5 @@ def colocar(estudio, t, vertical):
 
 if __name__ == '__main__':
     estudio = montar()
-    rodar(lambda t, vertical: colocar(estudio, t, vertical), SALIDA, [('h', 96, 1280, 720), ('v', 64, 540, 960)],
+    rodar(lambda t, vertical: colocar(estudio, t, vertical), SALIDA, [('h', 96, 1600, 900), ('v', 64, 720, 1280)],
           solo=[0, .14, .3, .45, .6, .72, .85, 1] if '--prueba' in args else None)

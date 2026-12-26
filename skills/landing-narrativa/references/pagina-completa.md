@@ -35,6 +35,8 @@ Metas de Core Web Vitals en el percentil 75: LCP hasta 2.5 s, INP hasta 200 ms, 
 - La acción principal aparece en la primera pantalla y al final. En páginas largas, también tras el argumento más fuerte.
 - Junto al botón va lo que resuelve la duda más común: precio, tiempo o "sin tarjeta".
 - Cada campo del formulario tiene que usarse. Si nadie lo lee, se quita.
+- En salud, dinero o leyes, redactar solo lo general y pedir que un profesional lo valide antes de publicar.
+- Reservar el alto del mensaje de error: si aparece y empuja el botón, el clic se pierde.
 - Tras enviar, decir qué pasa ahora y cuándo.
 - En servicios locales, ofrecer también teléfono o WhatsApp como enlace real (`tel:`, `https://wa.me/`), con el número del cliente.
 - Sin contadores falsos, cupos inventados ni ventanas que tapan el contenido.

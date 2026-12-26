@@ -18,15 +18,18 @@ Sacar del pedido, del repositorio y de los archivos del usuario:
 
 Preguntar solo lo que cambia el resultado y no se puede deducir, en una sola tanda. Lo más útil suele ser: qué debe hacer el visitante, qué fotos y textos reales hay, y una página que le guste o que deteste. Si no hay respuesta, elegir, decirlo y seguir.
 
-## 2. Fijar la dirección en cinco líneas
+**Datos que faltan** (dirección, horario, número, enlace de la tienda): no inventarlos ni dejarlos a la vista con corchetes o "por confirmar". Redactar la página para que se vea terminada sin ellos, juntar los valores en un solo objeto vacío al inicio del script, ocultar lo que dependa de ellos y listarlos en la entrega. **La acción principal nunca se oculta:** el botón conserva su nombre real; si aún no tiene destino, al pulsarlo lo dice y ofrece una salida útil (copiar el mensaje, por ejemplo), y en la entrega va primero, como lo que impide publicar.
 
-Escribirlas antes del código. Mostrarlas al usuario si el trabajo es grande.
+## 2. Fijar la dirección
+
+Pensar tres ideas centrales distintas y descartar la primera, que suele ser la de todos. Con la elegida, escribir estas líneas antes del código. Mostrarlas al usuario si el trabajo es grande.
 
 1. **Mundo:** objetos, materiales, oficios y palabras propias del tema.
 2. **Idea central:** la única cosa que alguien recordará.
 3. **Color y letra:** paleta con nombre y valor, tipografías con su papel.
-4. **Composición:** cómo entra la vista y por dónde sigue.
-5. **Dosis:** movimiento 0-3 y profundidad 0-3.
+4. **Portada:** qué ocupa la mitad o más de la primera pantalla.
+5. **Segundo momento:** dónde vuelve la idea más abajo, hecha de otra forma y con la misma fuerza. Si es una demostración, se ve llena y grande desde el inicio, con un ejemplo ya puesto.
+6. **Dosis:** movimiento 0-3 y profundidad 0-3.
 
 | Dosis | Movimiento | Profundidad |
 |---|---|---|
@@ -38,6 +41,12 @@ Escribirlas antes del código. Mostrarlas al usuario si el trabajo es grande.
 Una herramienta de trabajo diario rara vez pasa de 1 y 1. Una campaña o un portafolio admite 3 y 3. Tener 3D disponible no es motivo para usarlo.
 
 **Prueba de la dirección:** cambiar el nombre del negocio por el de otro rubro. Si el plan sigue sirviendo igual, es genérico: rehacer las líneas 1 y 2.
+
+**Prueba de la portada:** mirarla un segundo, en chico y sin leer el párrafo.
+
+- ¿Se entiende la idea sin tocar ni esperar nada? Lo interactivo suma; no puede ser el único que explica.
+- ¿El protagonista es enorme? Si cabe en una tarjeta, agrandarlo hasta que incomode y recién ahí decidir. Quedarse corto es el error más frecuente al seguir reglas.
+- ¿Muestra lo que la persona quiere, no lo que teme? A quien le asusta la aguja no se lo recibe con una aguja.
 
 ## Las plantillas no son un estilo
 
@@ -73,7 +82,13 @@ Aplica cuando la profundidad es 2 o 3. Decidirlo aquí y decirlo al usuario en u
 | Telas, partículas, efectos propios | `shaders-particulas` |
 | Revisar algo ya hecho | `revision-interfaz` |
 
-Cargarlas con la herramienta Skill (`telar:nombre`) o, si no está, leer `../nombre/SKILL.md`. Usar las mínimas. El resultado depende tanto del material como del código: con fotos, modelos o pinturas buenas, una página simple se ve profesional; sin ellas, ningún efecto alcanza. Resolver de dónde saldrán antes de construir (`../escena-prerenderizada/references/recursos-libres.md`). Casi todo encargo pasa por `direccion-visual`, una de contenido y `revision-interfaz`.
+Cargarlas con la herramienta Skill (`telar:nombre`) o, si no está, leer `../nombre/SKILL.md`. Casi todo encargo pasa por `direccion-visual`, una de contenido y `revision-interfaz`. Las de 3D, solo si la dirección ya las pidió: para decidirlo basta "3D en una landing" de `landing-narrativa`. Si la página tiene formulario, leer además "Formularios" de `interfaz-producto`.
+
+**Material antes que código.** Una página simple con una imagen excelente se ve profesional. Resolver de dónde saldrá antes de construir:
+
+- Hay fotos: elegir la mejor y usarla grande.
+- No hay: `../direccion-visual/references/sin-fotos.md`.
+- El producto merece verse como en un comercial: `escena-prerenderizada`, con modelos libres o un video del celular.
 
 ## 5. Construir en este orden
 
@@ -86,6 +101,6 @@ Cargarlas con la herramienta Skill (`telar:nombre`) o, si no está, leer `../nom
 
 ## 6. Cerrar
 
-Usar `revision-interfaz`. Ver capturas propias antes de entregar; leer el código no basta. Corregir y repetir hasta que no queden errores.
+Usar `revision-interfaz`. Ver capturas propias antes de entregar; leer el código no basta. Corregir y repetir, hasta tres vueltas; un falso aviso no obliga a otra. En la última, volver a la prueba de la portada: una página sin errores puede seguir siendo tímida.
 
 Entregar con una frase sobre la idea central y, si hay, lo que quedó pendiente (fotos de muestra, textos por confirmar).

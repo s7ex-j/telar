@@ -1,34 +1,22 @@
 # Escenas en React
 
-## Con el escenario de Telar
+## Con los componentes de Telar
 
-Adecuado para una escena protagonista que no comparte estado con el resto.
+Para una escena protagonista que no comparte mucho estado con el resto. Copiar `../assets/react/` al proyecto (`Escena.jsx`, `arranque.js`, `escenario.js`, `ejemplo-escena.js`) e instalar `three@0.188.0`.
 
 ```jsx
-'use client';
-import { useEffect, useRef } from 'react';
+const cargar = () => import('@/telar/mi-escena'); // fuera del componente: si cambia, la escena se vuelve a montar
 
-export function Escena({ alElegir }) {
-  const lienzo = useRef(null);
-  const elegir = useRef(alElegir);
-  useEffect(() => { elegir.current = alElegir; });
-
-  useEffect(() => {
-    let e, vivo = true;
-    import('./montar-escena.js').then(({ montar }) => {
-      if (vivo) e = montar(lienzo.current, (i) => elegir.current?.(i));
-    });
-    return () => { vivo = false; e?.destruir(); };
-  }, []);
-
-  return <canvas ref={lienzo} aria-hidden="true" style={{ width: '100%', height: '100%' }} />;
-}
+<Escena cargar={cargar} imagen="/portada.webp" descripcion="Silla de madera" datos={{ color }} style={{ height: '70vh' }} />
 ```
 
-- `import()` deja three.js fuera del paquete inicial y del servidor.
-- `montar-escena.js` empieza con `import * as THREE from 'three'`, incluye `crearEscenario` y no necesita `arranque.js`, salvo por la comprobación de GPU: conviene copiarla antes del `import()`.
-- `montar` crea el escenario, agrega objetos, llama a `iniciar()` y lo devuelve.
-- La bandera `vivo` cubre el doble montaje de StrictMode.
+- Partir de `ejemplo-escena.js`: exporta `montar(lienzo, datos)` y devuelve el escenario, o `null` si no hay GPU.
+- `datos.current` trae siempre el último valor de la prop. Leerlo en `pintar`; no volver a montar por un cambio de color.
+- three.js queda fuera del paquete inicial y del servidor, y no se descarga si el equipo no puede con él.
+- Lo que la escena agregue a `window` se quita en `destruir`, como hace el ejemplo.
+- Probados en Next.js 16 con React 19 y TypeScript, en desarrollo (monta dos veces) y en producción.
+
+Para una película con scroll, `<Pelicula>` y `<Tramo>` están en `../../escena-prerenderizada/assets/react/Pelicula.jsx`.
 
 ## Con React Three Fiber
 

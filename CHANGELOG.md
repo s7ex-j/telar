@@ -1,5 +1,18 @@
 # Cambios
 
+## 0.6.0 (26 de diciembre de 2026)
+
+- **Comparación a ciegas con y sin el plugin.** Mostró que las reglas volvían tímidas las portadas; se corrigieron las skills y se repitió la prueba. Resultados en `docs/comparacion.md`.
+- **Video a película:** `desde-video.py` convierte un video del celular en una secuencia para el scroll, eligiendo los cuadros más nítidos.
+- **Dos plantillas nuevas:** pescado a la sal y teclado por piezas.
+- **Más nitidez:** los cuadros pasan de 1280 × 720 a 1600 × 900, y el render usa la tarjeta gráfica si es compatible.
+- **Acabado de cine** en las cuatro plantillas de three.js. Ahora admite lienzos transparentes.
+- **React y Next.js:** componentes `<Pelicula>` y `<Escena>`.
+- Guías nuevas: qué hacer sin fotos, y cajas y letras con volumen en CSS.
+- `revisar.mjs` ya no se cuelga con dibujos SVG grandes. `mirar.mjs` encuentra el navegador instalado, agrega una ventana intermedia y avisa si quedaron datos por confirmar a la vista.
+- La película ya no falla si React la desmonta antes de medir la pantalla.
+- Galería en vivo en s7ex-j.github.io/telar.
+
 ## 0.5.0 (25 de diciembre de 2026)
 
 - **Skill nueva, `escena-prerenderizada`:** películas hechas en Blender que avanzan con el scroll, con calidad de cine y sin exigir tarjeta gráfica. Incluye el reproductor `pelicula.js`, los scripts para renderizar y empacar, y una guía de modelos, texturas y pinturas de uso libre.

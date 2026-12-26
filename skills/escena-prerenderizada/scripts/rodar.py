@@ -14,10 +14,25 @@ import numpy as np
 V = mathutils.Vector
 
 
+def tarjeta():
+    """Usa la tarjeta gráfica si Cycles la reconoce (NVIDIA, AMD, Apple, Intel Arc). Si no, procesador. TELAR_CPU=1 la evita."""
+    if os.environ.get('TELAR_CPU'): return 'CPU'
+    try: p = bpy.context.preferences.addons['cycles'].preferences
+    except KeyError: return 'CPU'
+    for tipo in ('OPTIX', 'CUDA', 'HIP', 'METAL', 'ONEAPI'):
+        try: p.compute_device_type = tipo; p.get_devices()
+        except TypeError: continue # esta versión de Blender no trae ese tipo
+        placas = [d for d in p.devices if d.type == tipo]
+        if placas:
+            for d in p.devices: d.use = d.type == tipo
+            print(f'Render con {placas[0].name} ({tipo})', flush=True); return 'GPU'
+    return 'CPU'
+
+
 def limpio(fondo=(.01, .012, .016), fuerza=.3):
     """Escena vacía con Cycles, ruido limpiado por OIDN y color AgX (los brillos se van a blanco sin quemarse)."""
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    s = bpy.context.scene; s.render.engine = 'CYCLES'; c = s.cycles
+    s = bpy.context.scene; s.render.engine = 'CYCLES'; c = s.cycles; c.device = tarjeta()
     c.use_denoising = True; c.denoiser = 'OPENIMAGEDENOISE'; c.use_adaptive_sampling = True
     c.max_bounces = 6; c.diffuse_bounces = 3; c.glossy_bounces = 4
     c.caustics_reflective = c.caustics_refractive = False

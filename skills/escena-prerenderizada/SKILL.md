@@ -1,6 +1,6 @@
 ---
 name: escena-prerenderizada
-description: This skill should be used when a page needs film-quality 3D that plays with scroll without demanding a GPU - image sequences rendered in Blender, a camera that moves around a product as you scroll, macro shots, cinematic product intros. Triggers include "que se vea como una película", "secuencia de imágenes con el scroll", "render de Blender", "como las páginas de Apple", "calidad de cine sin GPU", "producto que gira al bajar", "de dónde saco modelos gratis", "image sequence", "prerendered scroll", "free 3D assets".
+description: This skill should be used when a page needs film-quality 3D that plays with scroll without demanding a GPU - image sequences rendered in Blender, a camera that moves around a product as you scroll, macro shots, cinematic product intros. Triggers include "que se vea como una película", "secuencia de imágenes con el scroll", "render de Blender", "como las páginas de Apple", "calidad de cine sin GPU", "producto que gira al bajar", "tengo un video de mi producto", "producto que se desarma", "de dónde saco modelos gratis", "image sequence", "scroll video", "exploded view", "prerendered scroll", "free 3D assets".
 ---
 
 # Escena prerenderizada
@@ -16,7 +16,26 @@ La imagen se calcula una vez, con tiempo, y el visitante solo ve fotos que cambi
 | Espacio simple que se recorre, y descarga mínima | `scroll-3d` |
 | Movimiento que corre solo, sin scroll | Un video corto |
 
-Costo: entre 2 y 4 MB de imágenes por formato. Cualquier cambio de luz o encuadre obliga a renderizar de nuevo. Decirlo al usuario antes de empezar.
+Costo: entre 1 y 4 MB de imágenes por formato. Cualquier cambio de luz o encuadre obliga a renderizar de nuevo. Decirlo al usuario antes de empezar.
+
+## Elegir de dónde sale la imagen
+
+| Hay | Camino |
+|---|---|
+| El producto real y un celular | **Video.** El más rápido y el más creíble: `scripts/desde-video.py` |
+| Un modelo libre parecido | **Render** con `scripts/rodar.py` |
+| Un objeto mecánico o geométrico | **Render** con piezas construidas en código, como `scripts/teclado-piezas.py` |
+
+### Con un video
+
+Pedir al usuario: diez segundos en apaisado, luz de ventana, fondo liso, sin HDR. Mover la cámara muy lento alrededor del producto quieto, o girarlo sobre una base. Un solo movimiento, sin cortes ni zoom.
+
+```bash
+pip install pillow numpy imageio-ffmpeg
+python3 "${CLAUDE_PLUGIN_ROOT}/skills/escena-prerenderizada/scripts/desde-video.py" giro.mp4 pagina/pelicula --cuadros 90 --desde 1 --hasta 9
+```
+
+Elige el cuadro más nítido de cada tramo, recorta las dos versiones y deja `prueba.html` para verla. Con `--foco x,y` y `--foco-vertical x,y` se corrige el recorte. Seguir en el paso 5.
 
 ## 1. Conseguir el modelo
 
@@ -39,7 +58,13 @@ Tres o cuatro tomas; cada una enseña algo que la anterior no mostraba.
 
 ## 3. Rodar
 
-`scripts/rodar.py` trae luces, cámara con recorrido suave, materiales y el render por cuadros. `scripts/taller-camaras.py` es la película completa de la plantilla: copiarla y cambiar modelo, luces y puntos de cámara.
+`scripts/rodar.py` trae luces, cámara con recorrido suave, materiales y el render por cuadros. Hay tres películas completas para copiar y cambiar:
+
+| Script | Enseña |
+|---|---|
+| `scripts/taller-camaras.py` | Recorrer un modelo, cambiar la luz, abrir una pieza |
+| `scripts/pescado-sal.py` | Miles de granos que caen, sin simulación |
+| `scripts/teclado-piezas.py` | Construir piezas en código, separarlas y volver a armarlas |
 
 ```bash
 pip install bpy pillow
@@ -47,7 +72,7 @@ python3 mi-pelicula.py modelo.glb salida/ --prueba   # ocho momentos en chico
 python3 mi-pelicula.py modelo.glb salida/            # todos los cuadros
 ```
 
-1. Rodar siempre primero la prueba, mirarla y corregir. Medir ahí cuánto tarda un cuadro y avisar el total. Sin tarjeta gráfica, uno de 1280 × 720 toma unos 40 segundos.
+1. Rodar siempre primero la prueba, mirarla y corregir. Medir ahí cuánto tarda un cuadro y avisar el total. Con una tarjeta compatible (NVIDIA, AMD, Apple, Intel Arc) el script la usa solo. Sin ella, un cuadro de 1600 × 900 toma cerca de 40 segundos en dos núcleos.
 2. Fondo casi negro y pocas luces: una principal, un contraluz frío y una en la pared para separar el objeto.
 3. En metal y vidrio lo que se ve es el reflejo de la luz. Usar paneles rectangulares y moverlos hasta que dibujen la forma.
 4. Desenfoque visible pero con el sujeto entero nítido. El foco también viaja entre tomas.
@@ -64,11 +89,11 @@ Cantidad: 90-100 cuadros en horizontal y 60-70 en vertical para una película de
 python3 "${CLAUDE_PLUGIN_ROOT}/skills/escena-prerenderizada/scripts/empacar.py" salida/h pagina/pelicula/h --calidad 62
 ```
 
-Meta: 40 KB por cuadro en horizontal y 25 en vertical. Si se pasa, bajar la calidad antes que la cantidad. No agregar grano en el render, porque multiplica el peso: va en CSS, y además disimula las franjas de los degradados oscuros.
+Meta: 45 KB por cuadro en horizontal (1600 × 900) y 30 en vertical (630 × 1120). Si se pasa, bajar la calidad antes que la cantidad. No agregar grano en el render, porque multiplica el peso: va en CSS, y además disimula las franjas de los degradados oscuros.
 
 ## 5. Montar la página
 
-Copiar `assets/taller-camaras.html` y cambiar negocio, textos, paleta y letra. Usa `assets/pelicula.js`:
+Copiar la plantilla más cercana (`assets/taller-camaras.html`, `assets/pescado-sal.html` o `assets/teclado-piezas.html`; sus cuadros están en `assets/taller-camaras/`, `assets/pescado-sal/` y `assets/teclado-piezas/`) y cambiar negocio, textos, paleta y letra. En React o Next.js, copiar `assets/react/` y usar `<Pelicula>`. Todas usan `assets/pelicula.js`:
 
 ```js
 crearPelicula({
@@ -82,6 +107,7 @@ crearPelicula({
 
 - Entre el `data-a` de una sección y el `data-de` de la siguiente la película viaja sola.
 - `foco` dice qué parte se conserva si la pantalla recorta la imagen.
+- Los últimos cuadros se funden con el color de la página mediante una capa CSS (`#fin` en las plantillas).
 - El primer cuadro va también como fondo CSS y con `preload`: se ve al instante y queda si algo falla.
 - El módulo baja de lo grueso a lo fino, mantiene descomprimidos solo los cuadros cercanos y se detiene al llegar.
 - Con movimiento reducido o ahorro de datos muestra un cuadro por sección.

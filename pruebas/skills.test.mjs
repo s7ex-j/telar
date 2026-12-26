@@ -31,7 +31,7 @@ test('imágenes fijas livianas', () => {
   for (const s of skills) { const d = join(raiz, 'skills', s, 'assets'); if (existsSync(d)) for (const f of readdirSync(d).filter((x) => x.endsWith('.webp'))) assert.ok(statSync(join(d, f)).size < 125_000, f); }
 });
 test('película completa y liviana', () => {
-  const html = leer('skills/escena-prerenderizada/assets/taller-camaras.html');
+  const html = ['taller-camaras', 'pescado-sal', 'teclado-piezas'].map((n) => leer(`skills/escena-prerenderizada/assets/${n}.html`)).join('\n');
   for (const [, carpeta, total] of html.matchAll(/carpeta: '([^']+)', total: (\d+)/g)) {
     const d = join(raiz, 'skills/escena-prerenderizada/assets', carpeta), fs = readdirSync(d).sort();
     assert.deepEqual(fs, Array.from({ length: Number(total) }, (_, i) => `${String(i).padStart(3, '0')}.webp`), carpeta);

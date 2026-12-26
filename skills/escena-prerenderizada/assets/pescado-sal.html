@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La Costra: pescado entero a la sal</title>
+<meta name="description" content="Plantilla de Telar: 85 000 granos de sal cubren un pescado mientras bajas. Película renderizada, sin tarjeta gráfica.">
+<meta name="theme-color" content="#1d3f9b">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Karla:wght@400..700&display=swap">
+<link rel="preload" as="image" href="pescado-sal/h/000.webp" media="(min-aspect-ratio: 1/1)" fetchpriority="high">
+<link rel="preload" as="image" href="pescado-sal/v/000.webp" media="(max-aspect-ratio: 1/1)" fetchpriority="high">
+<style>
+/* El azul de las tablas del muelle, la sal y un limón. */
+:root { --muelle:#17348a; --hondo:#0c1f5c; --sal:#f3f0ed; --limon:#d3e34a; --tinta:#0d1a45; --suave:#4c587f; --linea:#d5d1d0 }
+* { box-sizing:border-box; margin:0 }
+html { background:var(--sal) }
+body { color:var(--tinta); font:400 1.1875rem/1.5 "Karla",system-ui,sans-serif }
+h1,h2 { font-family:"Caprasimo","Cooper Black",Georgia,serif; font-weight:400; line-height:.95; letter-spacing:-.015em; text-wrap:balance }
+h1 { font-size:clamp(3.4rem,min(7vw,16svh),8.5rem) } h2 { font-size:clamp(2.6rem,min(5.6vw,12svh),6rem) }
+p { text-wrap:pretty; max-width:34ch }
+a { color:inherit } a:focus-visible,button:focus-visible { outline:3px solid currentColor; outline-offset:4px }
+.boton { display:inline-flex; align-items:center; min-height:3.25rem; padding:0 1.7rem; border-radius:99px; background:var(--limon); color:var(--tinta); font-weight:700; text-decoration:none }
+.boton:hover { background:#e2f069 }
+
+.cine { position:relative; background:var(--muelle); color:#fff }
+.sala { position:sticky; top:0; height:100svh; overflow:hidden; background:url(pescado-sal/h/000.webp) 60% 50%/cover no-repeat }
+.sala canvas { position:absolute; inset:0; width:100%; height:100%; display:block; opacity:0 }
+.con-pelicula .sala { background:none } .con-pelicula canvas { opacity:1 }
+.velo { position:absolute; inset:0; opacity:0; background:linear-gradient(90deg,rgb(12 31 92/.92) 8%,rgb(12 31 92/.55) 34%,transparent 58%) }
+/* Los últimos cuadros se funden con el color de la página: por parecidos que sean, dos tonos distintos se notan. */
+#fin { position:absolute; inset:0; opacity:0; background:var(--sal) }
+.guion { margin-top:-100svh; position:relative }
+.guion section { height:200svh; padding:0 clamp(1.25rem,5vw,5rem) } .guion section:last-child { height:210svh }
+.texto { position:sticky; top:0; height:100svh; padding:clamp(1.5rem,6svh,4rem) 0; display:flex; flex-direction:column; justify-content:flex-end; align-items:flex-start; gap:1.25rem }
+.texto h1 { max-width:4.4em } .texto h2 { max-width:5.4em }
+.nombre { position:absolute; top:clamp(1rem,3.5svh,2.25rem); left:0; right:0; max-width:none; display:flex; justify-content:space-between; align-items:center; font-weight:700 }
+.nombre a { min-height:2.75rem; display:inline-flex; align-items:center }
+
+.mesa { padding:clamp(3rem,10svh,7rem) clamp(1.25rem,5vw,5rem) clamp(4rem,12svh,8rem); display:grid; gap:clamp(4.5rem,15svh,10rem) }
+.con-pelicula .mesa { position:relative; margin-top:-42svh }
+/* La receta se calcula sola: tres medidas enormes que cambian con la cantidad de personas. */
+.receta { display:grid; gap:clamp(2rem,6svh,4rem) }
+.cuantos { display:flex; flex-wrap:wrap; align-items:center; gap:1rem 1.5rem }
+.paso { display:flex; align-items:center; gap:.4rem } .paso output { min-width:2.6ch; text-align:center; font:400 3rem/1 "Caprasimo",serif }
+.paso button { width:3.25rem; height:3.25rem; border-radius:50%; border:2px solid var(--tinta); background:none; color:inherit; font:700 1.5rem/1 "Karla",sans-serif; cursor:pointer } .paso button:hover:not(:disabled) { background:var(--tinta); color:var(--sal) } .paso button:disabled { opacity:.3; cursor:default }
+.medidas { display:grid; grid-template-columns:1fr 1.25fr 1fr; gap:clamp(1.5rem,4vw,4rem); align-items:end }
+.medidas dt { color:var(--suave) } .medidas dd { margin:0; font:400 clamp(3.2rem,9vw,9.5rem)/.9 "Caprasimo",serif; letter-spacing:-.03em; color:var(--muelle); white-space:nowrap } .medidas small { font:400 .3em "Karla",sans-serif; letter-spacing:0; margin-left:.25em }
+.medidas div { display:flex; flex-direction:column-reverse; gap:.6rem }
+.carta { display:grid; grid-template-columns:minmax(0,5fr) minmax(0,7fr); gap:clamp(2rem,5vw,5rem) } .carta p { margin-top:1.25rem; color:var(--suave) }
+.carta ul { list-style:none; padding:0 } .carta li { display:grid; grid-template-columns:1fr auto; gap:.1rem 1.5rem; padding:1.15rem 0; border-top:1px solid var(--linea) } .carta strong { font-size:1.375rem } .carta b { font-size:1.375rem; font-variant-numeric:tabular-nums } .carta li span { grid-column:1/-1; color:var(--suave) }
+.cierre { margin:0 calc(-1*clamp(1.25rem,5vw,5rem)) calc(-1*clamp(4rem,12svh,8rem)); padding:clamp(4rem,14svh,9rem) clamp(1.25rem,5vw,5rem); background:var(--muelle); color:#fff; display:grid; gap:1.75rem; justify-items:start } .cierre h2 { font-size:clamp(3rem,9vw,10rem); max-width:8em }
+
+@media (max-aspect-ratio:1/1) {
+  .sala { background-image:url(pescado-sal/v/000.webp) }
+  .texto { gap:.9rem } .texto h1,.texto h2 { max-width:none } .velo { background:linear-gradient(transparent 38%,rgb(12 31 92/.94) 68%) }
+}
+@media (max-aspect-ratio:1/1) and (max-height:720px) { h1 { font-size:2.9rem } h2 { font-size:2.2rem } .texto { gap:.6rem } }
+@media (max-width:760px) { .carta { grid-template-columns:minmax(0,1fr) } .medidas { grid-template-columns:minmax(0,1fr) } .medidas dd { font-size:clamp(4.5rem,25vw,8rem) } }
+@media (prefers-reduced-motion:reduce) { .guion section,.guion section:last-child { height:130svh } .con-pelicula .mesa { margin-top:0 } }
+</style>
+</head>
+<body>
+<main>
+<div class="cine">
+  <div class="sala" aria-hidden="true"><canvas id="pelicula" aria-hidden="true"></canvas><div class="velo" id="velo"></div><div id="fin"></div></div>
+  <div class="guion">
+    <section data-de="0" data-a=".05"><div class="texto">
+      <p class="nombre"><span>La Costra</span><a href="#reservar">Reservar</a></p>
+      <h1>Entero y bajo sal</h1>
+      <p>Horneamos el pescado del día dentro de una costra de sal gruesa. La partimos en tu mesa.</p>
+      <a class="boton" href="#reservar">Reservar una mesa</a>
+    </div></section>
+    <section data-de=".2" data-a=".34"><div class="texto">
+      <h2>Con piel y escamas</h2>
+      <p>La piel lo protege: el pescado se cocina en su propio jugo y la carne no queda salada.</p>
+    </div></section>
+    <section data-de=".52" data-a=".74"><div class="texto">
+      <h2>Dos kilos de sal por cada kilo</h2>
+      <p>La sal se endurece en el horno y forma una olla que se usa una sola vez.</p>
+    </div></section>
+    <section data-de=".86" data-a="1"></section>
+  </div>
+</div>
+<div class="mesa">
+  <section class="receta">
+    <div class="cuantos"><h2 id="pregunta">¿Cuántos son?</h2>
+      <div class="paso" role="group" aria-labelledby="pregunta"><button type="button" data-paso="-1" aria-label="Una persona menos">−</button><output id="personas" aria-live="polite">4</output><button type="button" data-paso="1" aria-label="Una persona más">+</button></div></div>
+    <dl class="medidas">
+      <div><dd id="pez">1.6<small>kg</small></dd><dt>de pescado entero</dt></div>
+      <div><dd id="sal">3.2<small>kg</small></dd><dt>de sal gruesa</dt></div>
+      <div><dd id="horno">40<small>min</small></dd><dt>de horno y diez de reposo</dt></div>
+    </dl>
+  </section>
+  <section class="carta">
+    <div><h2>Lo que llegó hoy</h2><p>Se cobra por peso, ya con guarniciones. Lo eliges en el mostrador.</p></div>
+    <ul>
+      <li><strong>Chita</strong><b>S/ 98 el kilo</b><span>Carne firme, para dos</span></li>
+      <li><strong>Cabrilla</strong><b>S/ 86 el kilo</b><span>Suave, buena para empezar</span></li>
+      <li><strong>Corvina</strong><b>S/ 124 el kilo</b><span>Grande, desde cuatro personas</span></li>
+    </ul>
+  </section>
+  <section class="cierre" id="reservar">
+    <h2>La cuchara para partirla la pones tú</h2>
+    <p>Malecón Ejemplo 88, Chorrillos. De miércoles a domingo, de 12 a 17&nbsp;h.</p>
+    <a class="boton" href="mailto:mesa@lacostra.example">Reservar una mesa</a>
+  </section>
+</div>
+</main>
+<script>
+/* pelicula:inicio */
+/**
+ * Película: una secuencia de imágenes que avanza con el scroll. No usa WebGL ni tarjeta gráfica.
+ *
+ * Cada sección lleva data-de y data-a: el tramo de película (0 a 1) que pasa mientras se lee.
+ * Entre una sección y la siguiente la película recorre sola lo que falta.
+ *
+ * tomas: [{ carpeta, total, foco: [x, y], si: 'consulta de medios' }]; gana la primera que cumpla.
+ * Los cuadros se bajan de lo grueso a lo fino: con la octava parte ya se puede recorrer entera.
+ * En memoria solo quedan descomprimidos los cercanos; todos juntos pesarían cientos de megas.
+ * Movimiento reducido o ahorro de datos: un cuadro fijo por sección. Si nada carga, queda el fondo de CSS.
+ */
+function crearPelicula({ lienzo, secciones, tomas, alAvanzar }) {
+  const CERCA = 8, A_LA_VEZ = 6, raiz = document.documentElement;
+  const calma = matchMedia('(prefers-reduced-motion: reduce)'), ahorro = !!navigator.connection?.saveData;
+  const lapiz = lienzo.getContext('2d', { alpha: false });
+  let toma, fotos, listas, enCola, activas = 0, vuelta = 0;
+  let ancho = 0, alto = 0, aqui = 0, pintado = null, id = 0, antes = 0;
+  const quieta = () => calma.matches || ahorro;
+  const fijo = (s) => (Number(s.dataset.de) + Number(s.dataset.a)) / 2;
+
+  /** Lugar en la película según el scroll: lee la sección y luego viaja a la siguiente. */
+  const meta = () => {
+    const alta = innerHeight;
+    for (let i = 0; i < secciones.length; i++) {
+      const s = secciones[i], caja = s.getBoundingClientRect(), de = Number(s.dataset.de), a = Number(s.dataset.a), sigue = secciones[i + 1];
+      if (caja.bottom <= 0 && sigue) continue;
+      if (quieta()) return caja.bottom < alta / 2 && sigue ? fijo(sigue) : fijo(s);
+      const lectura = Math.max(1, caja.height - alta), leido = Math.min(1, Math.max(0, -caja.top / lectura));
+      if (caja.bottom >= alta || !sigue) return de + (a - de) * leido;
+      const f = 1 - caja.bottom / alta;
+      return a + (Number(sigue.dataset.de) - a) * f * f * (3 - 2 * f);
+    }
+    return 0;
+  };
+  const cuadroDe = (p) => Math.round(Math.min(1, Math.max(0, p)) * (toma.total - 1));
+
+  const elegir = () => {
+    const nueva = tomas.find((x) => !x.si || matchMedia(x.si).matches) ?? tomas.at(-1);
+    if (nueva === toma) return;
+    listas?.forEach((b) => b.close());
+    toma = nueva; fotos = []; listas = new Map(); pintado = null; vuelta++; activas = 0;
+    const n = toma.total, orden = new Set([cuadroDe(aqui)]);
+    if (quieta()) secciones.forEach((s) => orden.add(cuadroDe(fijo(s))));
+    else for (let paso = 8; paso >= 1; paso /= 2) for (let i = 0; i < n; i += paso) orden.add(i);
+    if (!quieta()) orden.add(n - 1);
+    enCola = [...orden];
+    bajar();
+  };
+  const bajar = () => {
+    const mia = vuelta;
+    while (activas < A_LA_VEZ && enCola.length) {
+      const i = enCola.shift(), foto = new Image();
+      activas++;
+      const fin = () => { if (mia === vuelta) { activas--; bajar(); } };
+      foto.onload = () => { if (mia === vuelta) { fotos[i] = foto; if (Math.abs(i - cuadroDe(aqui)) <= CERCA || !listas.size) despertar(); } fin(); };
+      foto.onerror = fin;
+      foto.src = `${toma.carpeta}/${String(i).padStart(3, '0')}.webp`;
+    }
+  };
+  /** Descomprime alrededor de c, primero lo más cercano, y suelta lo lejano. */
+  const preparar = (c) => {
+    const mia = vuelta;
+    for (const [i, b] of listas) if (Math.abs(i - c) > CERCA * 2 && i !== pintado) { b.close?.(); listas.delete(i); }
+    for (let d = 0; d <= CERCA; d++) for (const i of d ? [c + d, c - d] : [c]) {
+      if (!fotos[i] || listas.has(i)) continue;
+      listas.set(i, { close() {} }); // reservado mientras se descomprime
+      createImageBitmap(fotos[i]).then((b) => {
+        if (mia !== vuelta || !listas.has(i)) return b.close();
+        listas.set(i, b); despertar();
+      }).catch(() => listas.delete(i));
+    }
+  };
+  const masCercano = (c) => {
+    let mejor = null;
+    for (const [i, b] of listas) if (b.width && (mejor === null || Math.abs(i - c) < Math.abs(mejor - c))) mejor = i;
+    return mejor;
+  };
+  const pintar = (c) => {
+    const i = masCercano(c);
+    if (i === null || i === pintado) return;
+    const b = listas.get(i), [fx, fy] = toma.foco ?? [.5, .5], k = Math.max(ancho / b.width, alto / b.height), w = b.width * k, h = b.height * k;
+    lapiz.imageSmoothingQuality = 'high';
+    lapiz.drawImage(b, (ancho - w) * fx, (alto - h) * fy, w, h);
+    if (pintado === null) { raiz.classList.add('con-pelicula'); lienzo.dataset.lista = ''; }
+    pintado = i;
+  };
+  const ciclo = (ahora) => {
+    const dt = Math.min(.05, Math.max(0, (ahora - antes) / 1000)), m = meta();
+    antes = ahora;
+    aqui = quieta() ? m : aqui + (m - aqui) * (1 - Math.exp(-dt * 9));
+    if (Math.abs(m - aqui) < .0008) aqui = m;
+    const c = cuadroDe(aqui);
+    preparar(c); pintar(c); alAvanzar?.(aqui);
+    id = aqui === m ? 0 : requestAnimationFrame(ciclo); // al llegar se detiene: quieta no gasta nada
+  };
+  const despertar = () => { if (!id) { antes = performance.now(); id = requestAnimationFrame(ciclo); } };
+  const medir = () => {
+    const caja = lienzo.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 1.5);
+    ancho = lienzo.width = Math.max(1, Math.round(caja.width * d)); alto = lienzo.height = Math.max(1, Math.round(caja.height * d));
+    pintado = null; elegir(); despertar();
+  };
+  const cambiar = () => { toma = undefined; medir(); };
+  const mide = new ResizeObserver(medir);
+  aqui = meta(); // al recargar a media página, empieza donde toca
+  mide.observe(lienzo);
+  addEventListener('scroll', despertar, { passive: true });
+  calma.addEventListener('change', cambiar);
+  return lienzo.pelicula = {
+    ir(p) { aqui = p; const c = cuadroDe(p); preparar(c); pintar(c); }, // para filmar o probar
+    lista: () => fotos.filter(Boolean).length,
+    destruir() {
+      cancelAnimationFrame(id); vuelta++; raiz.classList.remove('con-pelicula'); delete lienzo.dataset.lista; mide.disconnect(); listas?.forEach((b) => b.close());
+      removeEventListener('scroll', despertar); calma.removeEventListener('change', cambiar);
+    },
+  };
+}
+/* pelicula:fin */
+// El texto se apaga al salir por arriba, donde el velo ya no lo respalda.
+const textos = [...document.querySelectorAll('section[data-de] .texto')];
+const irse = () => { const cajas = textos.map((t) => t.getBoundingClientRect()); textos.forEach((t, i) => { t.style.opacity = Math.min(1, Math.max(0, (cajas[i].bottom / innerHeight - .32) / .24)); }); };
+const velo = document.getElementById('velo'), fin = document.getElementById('fin'), suave = (x) => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); }, alto = matchMedia('(max-aspect-ratio: 1/1)');
+const entre = (p, de, a, borde = .07) => Math.min(1, Math.max(0, (p - de) / borde + 1)) * Math.min(1, Math.max(0, (a - p) / borde + 1));
+crearPelicula({
+  alAvanzar(p) { velo.style.opacity = alto.matches ? entre(p, 0, .85) : Math.max(.7 * entre(p, 0, .1), entre(p, .2, .85)); irse(); fin.style.opacity = suave((p - .9) / .1); },
+  lienzo: document.getElementById('pelicula'),
+  secciones: [...document.querySelectorAll('.guion section')],
+  tomas: [
+    { carpeta: 'pescado-sal/v', total: 48, foco: [.5, .3], si: '(max-aspect-ratio: 1/1)' },
+    { carpeta: 'pescado-sal/h', total: 72, foco: [.6, .5] },
+  ],
+});
+// 400 g de pescado entero por persona; el horno depende del peso, no de la cantidad de gente
+let personas = 4;
+const poner = (id, n, u) => { document.getElementById(id).innerHTML = `${n}<small>${u}</small>`; };
+const calcular = () => {
+  const kilos = personas * .4;
+  document.getElementById('personas').textContent = personas;
+  poner('pez', kilos.toFixed(1), 'kg'); poner('sal', (kilos * 2).toFixed(1), 'kg'); poner('horno', Math.round((16 + kilos * 15) / 5) * 5, 'min');
+  for (const b of document.querySelectorAll('[data-paso]')) b.disabled = personas + Number(b.dataset.paso) < 2 || personas + Number(b.dataset.paso) > 9;
+};
+for (const b of document.querySelectorAll('[data-paso]')) b.addEventListener('click', () => { personas += Number(b.dataset.paso); calcular(); });
+calcular();
+</script>
+</body>
+</html>

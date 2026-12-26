@@ -81,7 +81,7 @@ function crearPelicula({ lienzo, secciones, tomas, alAvanzar }) {
     const b = listas.get(i), [fx, fy] = toma.foco ?? [.5, .5], k = Math.max(ancho / b.width, alto / b.height), w = b.width * k, h = b.height * k;
     lapiz.imageSmoothingQuality = 'high';
     lapiz.drawImage(b, (ancho - w) * fx, (alto - h) * fy, w, h);
-    if (pintado === null) raiz.classList.add('con-pelicula');
+    if (pintado === null) { raiz.classList.add('con-pelicula'); lienzo.dataset.lista = ''; }
     pintado = i;
   };
   const ciclo = (ahora) => {
@@ -109,7 +109,7 @@ function crearPelicula({ lienzo, secciones, tomas, alAvanzar }) {
     ir(p) { aqui = p; const c = cuadroDe(p); preparar(c); pintar(c); }, // para filmar o probar
     lista: () => fotos.filter(Boolean).length,
     destruir() {
-      cancelAnimationFrame(id); vuelta++; mide.disconnect(); listas.forEach((b) => b.close());
+      cancelAnimationFrame(id); vuelta++; raiz.classList.remove('con-pelicula'); delete lienzo.dataset.lista; mide.disconnect(); listas?.forEach((b) => b.close());
       removeEventListener('scroll', despertar); calma.removeEventListener('change', cambiar);
     },
   };

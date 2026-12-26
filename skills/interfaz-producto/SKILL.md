@@ -40,6 +40,7 @@ Construirlos junto con el caso ideal. Detalle en `references/estados.md`.
 - Botón de enviar activo: al fallar, llevar el foco al primer error.
 - Aceptar formatos sueltos (espacios, guiones) y limpiarlos por dentro.
 - Conservar lo escrito ante cualquier fallo.
+- Reservar el alto del mensaje de error. Si aparece al salir del campo y mueve el botón, el clic se pierde.
 
 ## Tablas y cifras
 

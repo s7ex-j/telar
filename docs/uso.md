@@ -33,6 +33,7 @@ Para fijarlo en una página, escribe `<html lang="es" data-modo="estudio">`.
 | "Portafolio con mis proyectos en una galería 3D" | `telar`, `direccion-visual`, `escena-3d` |
 | "Que el logo se arme con partículas al entrar" | `shaders-particulas` |
 | "Que mi producto se vea como en un comercial, pero que cargue en cualquier celular" | `escena-prerenderizada` |
+| "Tengo un video de mi producto girando, úsalo en la portada" | `escena-prerenderizada` |
 | "¿De dónde saco un modelo 3D gratis para mi página?" | `escena-prerenderizada` |
 | "El menú se siente lento" | `movimiento-ui` |
 | "¿Está lista para publicar?" | `revision-interfaz` |
@@ -46,6 +47,8 @@ Para fijarlo en una página, escribe `<html lang="es" data-modo="estudio">`.
 | Recorrido por salas | `salas` (color, lado, pieza), `piezas` (perfiles de torno) y las secciones del HTML |
 | Anillo de afiches | `obras` y `dibujos`, o cargar imágenes propias con `TextureLoader` |
 | Taller de cámaras | `scripts/taller-camaras.py` (modelo, luces, puntos de cámara) y volver a renderizar; en el HTML, `data-de` y `data-a` |
+| Pescado a la sal | `scripts/pescado-sal.py`: forma del montículo, cantidad de granos y tiempos; en el HTML, la receta |
+| Teclado por piezas | `scripts/teclado-piezas.py`: cada pieza es una función, y `ALTOS` dice cuánto se separa |
 | Capas de una interfaz | El HTML de cada `.capa` y su altura `--z` |
 
 ## Silenciar una regla del revisor

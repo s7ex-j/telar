@@ -23,7 +23,7 @@ Cada respuesta puede ser una sección, dos o media. Eliminar las que no responda
 
 Mostrar lo más característico del tema, no hablar de ello. Según el caso:
 
-- **El producto funcionando:** una demo que se puede tocar.
+- **El producto funcionando:** una demo que se entiende antes de tocarla.
 - **El material:** una foto grande, una textura, un objeto 3D.
 - **La frase:** solo si es tan buena que no necesita imagen.
 - **El resultado:** el antes y después, la pieza terminada.
@@ -49,10 +49,10 @@ No repetir la misma estructura dos veces seguidas. Texto a un lado e imagen al o
 
 ## Escribir
 
-- Titular: algo que solo este negocio puede decir. "Pan de masa madre, listo a las 6" supera a "Calidad en cada bocado".
+- Titular: algo que solo este negocio puede decir. Un afinador de pianos: "Tu piano, afinado sin sacarlo de la sala" supera a "Pasión por la música". Usar solo hechos que dio el cliente.
 - Nombres, medidas, horarios y precios en lugar de adjetivos.
 - Botones con verbo y objeto: "Reservar una mesa". La misma acción conserva su nombre en toda la página.
-- No inventar testimonios, clientes, premios ni cifras. Si faltan, dejar un espacio marcado y avisar.
+- No inventar testimonios, clientes, premios ni cifras. Si faltan, la sección se arma sin ellos y se avisa en la entrega. Un ejemplo ilustrativo se permite si está rotulado como ejemplo.
 - Leer en voz alta. Quitar lo que nadie diría.
 
 ## 3D en una landing
@@ -71,6 +71,7 @@ Elegir un momento protagonista y dejar quieto lo demás. Para cámara con scroll
 
 ## Antes de cerrar
 
+- Después de la portada debe haber otro momento que alguien recuerde. Si todo lo que sigue es título más texto sobre un color, falta uno.
 - Leer solo los titulares en orden: deben contar el argumento.
 - Probar con el texto real más largo.
 - Peso: imagen principal con dimensiones declaradas y `fetchpriority="high"`; las demás con `loading="lazy"`.

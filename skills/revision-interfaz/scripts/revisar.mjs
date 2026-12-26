@@ -145,7 +145,10 @@ export const REGLAS = [
   { id: 'emoji-icono', nivel: 'consejo', marcado: true, que: 'Emoji como icono: cambia en cada sistema. Usa SVG.', busca: simple(/<(button|h[1-4]|a)\b[^>]*>[^<]*\p{Extended_Pictographic}/giu) },
 ];
 
-export function revisarTexto(ruta, texto) {
+/** Vacía trazos SVG e imágenes incrustadas largas: no tienen nada que revisar y hacen lentísimas las expresiones. */
+const sinTrazos = (s) => s.replace(/(\b(?:d|points|src|href|xlink:href)\s*=\s*)(["'])([^"'<>]{60,})\2/g, (m, a, q, v) => a + q + v.slice(0, 40) + '\n'.repeat(v.slice(40).split('\n').length - 1) + q);
+export function revisarTexto(ruta, original) {
+  const texto = sinTrazos(original);
   const a = { ruta, texto, limpio: sinComentarios(texto) }, lineas = texto.split('\n'), salida = [], vistos = new Set();
   for (const r of REGLAS) {
     if (r.proyecto || (r.marcado && !MARCADO.test(ruta))) continue;

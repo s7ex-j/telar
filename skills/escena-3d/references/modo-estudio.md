@@ -47,6 +47,7 @@ crearEscenario({ dibujar: cine && ((x) => cine.dibujar(x)), aligerar: cine?.alig
 cine.foco = camara.position.distanceTo(sujeto); // en cada cuadro
 ```
 
+- Si el lienzo es transparente y la página se ve detrás, agregar `transparente: true`. Así lo usan `anillo-afiches.html`, `tela-viva.html` y `grano-a-taza.html`.
 - `margen` debe cubrir el objeto entero. Un producto medio borroso parece un error.
 - `umbral` por encima de 1: solo resplandecen luces y brillos. Si brilla una pieza blanca, subirlo.
 - El foco viaja con la mirada; no salta.

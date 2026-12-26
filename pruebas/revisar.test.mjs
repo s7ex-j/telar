@@ -83,3 +83,11 @@ test('distingue archivos compilados', () => {
   assert.ok(compilado('assets/index-DU8yalzm.js', '')); assert.ok(compilado('a.css', 'x'.repeat(6000)));
   assert.ok(!compilado('src/mi-componente.js', 'a')); assert.ok(!compilado('css/app-escritorio.css', 'a')); assert.ok(!compilado('pagina.html', 'x'.repeat(6000)));
 });
+
+test('una página con dibujos SVG enormes se revisa rápido', () => {
+  const trazo = Array.from({ length: 9000 }, (_, i) => `M${i} ${i * 2}c1.5-2.25 3-4 5-6`).join('');
+  const html = `<html lang="es"><style>.a{color:#777;background:#888}</style>${`<svg aria-hidden="true"><path d="${trazo}"/></svg>`.repeat(4)}</html>`;
+  const t = performance.now(), h = revisarTexto('x.html', html);
+  assert.ok(performance.now() - t < 3000, 'tardó demasiado');
+  assert.ok(h.length > 0, 'debe seguir encontrando el resto');
+});

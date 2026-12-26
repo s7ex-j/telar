@@ -11,7 +11,7 @@ Convertir un tema en decisiones de color, letra y composición que no servirían
 
 Listar de seis a diez cosas físicas del tema: materiales, herramientas, envases, letreros, papeles, luz del lugar. De ahí salen las decisiones. Una ferretería tiene etiquetas de precio, cajones numerados y acero; no "azul confianza".
 
-Elegir **una** para que sea el gesto principal. El resto de la página se mantiene callado para que se note.
+Elegir **una** para que sea el gesto principal. Llevarlo a una escala que sorprenda. El resto de la página se mantiene callado para que se note; callado no significa bandas de color con título y lista una tras otra.
 
 ## Color
 
@@ -19,10 +19,12 @@ Elegir **una** para que sea el gesto principal. El resto de la página se mantie
 - Permitir que el dominante sea un color de verdad. El blanco o el casi negro son opciones, no el punto de partida.
 - Tomar los tonos del mundo del tema y verificar contraste: 4.5:1 en texto, 3:1 en texto grande, bordes de controles e iconos.
 - Teñir los grises hacia el color dominante.
-- Dar al color de acción un solo significado. Si también decora, deja de señalar.
+- Dar al color de acción un solo significado. Si también decora, deja de señalar. En una sección pintada de ese mismo color, el botón se invierte (fondo del color del texto) y conserva forma y tamaño.
 - En modo oscuro, rehacer la paleta: bajar la saturación de fondos y subir la luminosidad de acentos. No invertir.
 
 Para construir escalas, leer `references/color-y-letra.md`.
+
+Sin fotos ni ilustraciones, leer `references/sin-fotos.md` antes de elegir la composición.
 
 ## Letra
 

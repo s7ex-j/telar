@@ -58,10 +58,18 @@ Suficiente para tarjetas que se inclinan, vistas explotadas y pilas de pantallas
 
 `overflow`, `filter`, `opacity` menor a 1 y `mask` en `.objeto` aplanan la escena. Ponerlos en las capas o en `.vista`.
 
-Copiar y adaptar `assets/capas-interfaz.html`: una pantalla que se separa en capas con el scroll, con HTML real, texto nítido y sin librerías. Cambiar el contenido de las capas, sus alturas `--z`, los pasos y la paleta.
+Copiar y adaptar `assets/capas-interfaz.html`: una pantalla que se separa en capas con el scroll, con HTML real, texto nítido y sin librerías. Cambiar el contenido de las capas, sus alturas `--z`, los pasos y la paleta. Para objetos con volumen (casas, paquetes, una calle), leer `references/cajas-3d.md`.
+
+## Una sección que avanza con el scroll
+
+1. La sección mide `calc(100svh + pasos * 60svh)`; dentro, un `sticky` de `100svh`.
+2. Avance = `-caja.top / (alto - innerHeight)`, entre 0 y 1, en un solo `requestAnimationFrame`, escrito en una variable CSS.
+3. Los pasos están en el HTML como lista, en orden. La animación los muestra; no los crea.
+4. Sin JavaScript o con movimiento reducido: alto automático y todos los pasos visibles, uno bajo otro.
+5. Mantener cada paso quieto un tramo para que se lea; mover solo entre pasos.
 
 ## Movimiento reducido
 
 - Bajo `prefers-reduced-motion: reduce`, cambiar recorridos por cortes o fundidos cortos. Conservar los cambios de color.
 - Dejar siempre el estado final visible. Nada queda en `opacity: 0`.
-- Lo que se mueve solo más de 5 segundos se detiene por su cuenta o lleva un botón de pausa. Vale para todos, no solo con movimiento reducido.
+- Lo que se mueve solo más de 5 segundos se detiene por su cuenta o lleva un botón de pausa. Vale para todos, no solo con movimiento reducido. Una secuencia que corre una vez y termina no necesita botón; conviene ofrecer "Repetir".

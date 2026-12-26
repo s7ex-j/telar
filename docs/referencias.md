@@ -15,4 +15,6 @@ Telar se escribió desde cero. No incluye código, textos, prompts ni imágenes 
 
 La cámara de `taller-camaras.html` es [Antique Camera](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/AntiqueCamera), de Maximillan Kamps para UX3D, bajo CC0. Se le cambió el lente por un diafragma propio. Se renderizó con [Blender](https://www.blender.org).
 
-En las plantillas se usan [three.js](https://threejs.org) (MIT), cargado desde jsDelivr, y fuentes de Google Fonts: Anybody, Archivo, Barlow, Gabarito, Hanken Grotesk, Instrument Sans, Rethink Sans y Young Serif.
+El pescado de `pescado-sal.html` es [Barramundi Fish](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/BarramundiFish), de Microsoft, bajo CC0. El interruptor de `teclado-piezas.html` es propio, construido en código.
+
+En las plantillas se usan [three.js](https://threejs.org) (MIT), cargado desde jsDelivr, y fuentes de Google Fonts: Anybody, Archivo, Barlow, Caprasimo, Gabarito, Hanken Grotesk, Instrument Sans, Karla, National Park, Rethink Sans y Young Serif.

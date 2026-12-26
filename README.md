@@ -1,10 +1,10 @@
 # Telar
 
-Plugin para que Claude diseñe interfaces web con una idea propia en cada proyecto, también en 3D. Trae diez skills, siete plantillas y herramientas de revisión.
+Plugin para que Claude diseñe interfaces web con una idea propia en cada proyecto, también en 3D. Trae diez skills, nueve plantillas y herramientas de revisión. **[Ver la galería en vivo](https://s7ex-j.github.io/telar/)**
 
-[![La cámara rodea una cámara antigua de fuelle, pasa de la luz roja a la del taller y entra por el lente](docs/clips/taller-camaras.avif)](skills/escena-prerenderizada/assets/taller-camaras.html)
+[![La cámara rodea una cámara antigua de fuelle, pasa de la luz roja a la del taller y entra por el lente](docs/clips/taller-camaras.avif)](https://s7ex-j.github.io/telar/skills/escena-prerenderizada/assets/taller-camaras.html)
 
-*Una película renderizada en Blender que avanza con el scroll. No necesita tarjeta gráfica.*
+*Una película renderizada en Blender que avanza con el scroll. No necesita tarjeta gráfica. Toca cualquier clip para abrirlo.*
 
 ## Instalar
 
@@ -32,15 +32,16 @@ También puedes llamar una directamente, por ejemplo `/telar:escena-3d`. Hay má
 
 ## Plantillas
 
-Todo lo que se ve está grabado de las plantillas en uso. Clona el repositorio y abre `index.html` para probarlas; las de three.js llevan al lado sus imágenes fijas y necesitan internet para cargar la biblioteca y las fuentes.
+Todo lo que se ve está grabado de las plantillas en uso.
 
 | | |
 |---|---|
-| [![La cámara cruza salas de color al bajar](docs/clips/recorrido-salas.avif)](skills/scroll-3d/assets/recorrido-salas.html) **Recorrido por salas.** La cámara camina con el scroll. | [![Un anillo de afiches gira al arrastrarlo](docs/clips/anillo-afiches.avif)](skills/escena-3d/assets/anillo-afiches.html) **Anillo de afiches.** Se gira con la mano o el teclado. |
-| [![Un tejido 3D cede bajo el cursor y se vuelve a tejer con otro diseño](docs/clips/tela-viva.avif)](skills/shaders-particulas/assets/tela-viva.html) **Tela viva.** Hilos que reaccionan al cursor. | [![Un grano de café se deshace en puntos y forma una taza](docs/clips/grano-a-taza.avif)](skills/shaders-particulas/assets/grano-a-taza.html) **Del grano a la taza.** Miles de puntos que cambian de forma. |
-| [![Una pantalla se separa en capas al bajar](docs/clips/capas-interfaz.avif)](skills/movimiento-ui/assets/capas-interfaz.html) **Capas de una interfaz.** 3D solo con CSS. | |
+| [![Miles de granos de sal caen y cubren un pescado entero](docs/clips/pescado-sal.avif)](https://s7ex-j.github.io/telar/skills/escena-prerenderizada/assets/pescado-sal.html) **Pescado a la sal.** Película con 85 000 granos que caen al bajar. | [![Un interruptor de teclado se desarma en el aire](docs/clips/teclado-piezas.avif)](https://s7ex-j.github.io/telar/skills/escena-prerenderizada/assets/teclado-piezas.html) **Teclado por piezas.** Se desarma, se arma y suena. Hecho solo con código. |
+| [![La cámara cruza salas de color al bajar](docs/clips/recorrido-salas.avif)](https://s7ex-j.github.io/telar/skills/scroll-3d/assets/recorrido-salas.html) **Recorrido por salas.** La cámara camina con el scroll. | [![Un anillo de afiches gira al arrastrarlo](docs/clips/anillo-afiches.avif)](https://s7ex-j.github.io/telar/skills/escena-3d/assets/anillo-afiches.html) **Anillo de afiches.** Se gira con la mano o el teclado. |
+| [![Un tejido 3D cede bajo el cursor y se vuelve a tejer con otro diseño](docs/clips/tela-viva.avif)](https://s7ex-j.github.io/telar/skills/shaders-particulas/assets/tela-viva.html) **Tela viva.** Hilos que reaccionan al cursor. | [![Un grano de café se deshace en puntos y forma una taza](docs/clips/grano-a-taza.avif)](https://s7ex-j.github.io/telar/skills/shaders-particulas/assets/grano-a-taza.html) **Del grano a la taza.** Miles de puntos que cambian de forma. |
+| [![Una pantalla se separa en capas al bajar](docs/clips/capas-interfaz.avif)](https://s7ex-j.github.io/telar/skills/movimiento-ui/assets/capas-interfaz.html) **Capas de una interfaz.** 3D solo con CSS. | |
 
-La primera es la película de arriba, [taller de cámaras](skills/escena-prerenderizada/assets/taller-camaras.html). Además, [secciones](skills/landing-narrativa/assets/secciones.html) reúne seis formas de sección para armar una landing completa sin 3D.
+La primera es la película de arriba, [taller de cámaras](https://s7ex-j.github.io/telar/skills/escena-prerenderizada/assets/taller-camaras.html). Además, [secciones](https://s7ex-j.github.io/telar/skills/landing-narrativa/assets/secciones.html) reúne seis formas de sección para armar una landing completa sin 3D.
 
 Las cuatro escenas con three.js comparten [`arranque.js`](skills/escena-3d/assets/arranque.js), que evita la descarga en equipos sin GPU, y [`escenario.js`](skills/escena-3d/assets/escenario.js): elige el modo, se detiene cuando nadie interactúa, quita efectos y baja la calidad si el equipo no alcanza, pasa a la imagen fija si aun así va lento, se detiene fuera de pantalla y respeta el movimiento reducido.
 
@@ -53,7 +54,7 @@ Las cuatro escenas con three.js comparten [`arranque.js`](skills/escena-3d/asset
 | Qué agrega estudio | | Materiales con esmalte, luz horneada, enfoque, resplandor y grano |
 | Cómo pedirlo | No hace falta | "En modo estudio", "render profesional" |
 
-Las cuatro plantillas con three.js traen ambos; el recorrido por salas es donde más se nota. Agrega `?modo=estudio` a la dirección para comparar. En los dos modos se ve primero una imagen fija, y esa imagen se queda si el equipo no puede con el 3D.
+Las cuatro plantillas con three.js traen ambos; donde más se nota es en el recorrido por salas y en la taza. Agrega `?modo=estudio` a la dirección para comparar. En los dos modos se ve primero una imagen fija, y esa imagen se queda si el equipo no puede con el 3D.
 
 ## Skills
 
@@ -95,7 +96,16 @@ node skills/escena-3d/scripts/empaquetar.mjs pagina.html publicar
 
 ## Rodar una película
 
-Todo se hace con herramientas gratuitas. Blender se instala como un paquete de Python:
+Si tienes el producto, basta un video del celular:
+
+```bash
+pip install pillow numpy imageio-ffmpeg
+python3 skills/escena-prerenderizada/scripts/desde-video.py giro.mp4 pagina/pelicula
+```
+
+Elige los cuadros más nítidos, los recorta para computadora y celular, y deja una página de prueba.
+
+También se puede renderizar, con herramientas gratuitas. Blender se instala como un paquete de Python:
 
 ```bash
 pip install bpy pillow
@@ -105,7 +115,15 @@ python3 taller-camaras.py AntiqueCamera.glb salida            # película comple
 python3 empacar.py salida/h pagina/h                          # a WebP
 ```
 
-Sin tarjeta gráfica la película completa toma unas dos horas y media con dos núcleos; se puede cortar y retomar. `hornear.py`, en `escena-3d`, calcula la luz de una escena three.js con el mismo Blender.
+Usa la tarjeta gráfica si es compatible (NVIDIA, AMD, Apple o Intel Arc). Sin ella, en dos núcleos, toma de una a dos horas y media; se puede cortar y retomar. `hornear.py`, en `escena-3d`, calcula la luz de una escena three.js con el mismo Blender.
+
+## React y Next.js
+
+Hay componentes listos para copiar: [`<Pelicula>`](skills/escena-prerenderizada/assets/react/Pelicula.jsx) para las películas y [`<Escena>`](skills/escena-3d/assets/react/Escena.jsx) para three.js. Probados en Next.js 16 con TypeScript.
+
+## ¿Sirve de algo?
+
+Se comparó con y sin el plugin, a ciegas. Perdió dos de tres, se corrigieron las skills y recuperó una. El detalle, con sus límites, está en [docs/comparacion.md](docs/comparacion.md).
 
 ## Desarrollo
 
@@ -119,4 +137,4 @@ npm run armar     # copia los módulos compartidos en las plantillas
 
 El texto y el código son propios. Las ideas de otros proyectos que influyeron están en [docs/referencias.md](docs/referencias.md).
 
-Código bajo licencia [MIT](LICENSE). El modelo de la cámara es [Antique Camera](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/AntiqueCamera), de Maximillan Kamps para UX3D, CC0. Los negocios y textos de las plantillas son inventados.
+Código bajo licencia [MIT](LICENSE). Los modelos son CC0: [Antique Camera](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/AntiqueCamera), de Maximillan Kamps para UX3D, y [Barramundi Fish](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/BarramundiFish), de Microsoft. Los negocios y textos de las plantillas son inventados.

@@ -7,15 +7,16 @@
  *   cine.foco = 3.2; // metros de la cámara a lo que debe verse nítido, en cada cuadro
  *
  * apertura: ancho máximo del desenfoque, en fracción del alto. margen: cuántos metros alrededor del foco quedan nítidos.
+ * transparente: true si el escenario lo es; la página se sigue viendo detrás y no se aplica viñeta.
  * umbral: brillo desde el que algo resplandece (1 = blanco). Los valores buenos son los que nadie nota.
  */
-function crearAcabado(THREE, { apertura = .012, margen = .6, resplandor = .3, umbral = 1, vineta = .35, grano = .035 } = {}) {
+function crearAcabado(THREE, { apertura = .012, margen = .6, resplandor = .3, umbral = 1, vineta = .35, grano = .035, transparente = false } = {}) {
   const NIVELES = 4, lienzo = new THREE.Vector2(), malla = new THREE.Mesh(new THREE.BufferGeometry());
   malla.geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3));
   malla.frustumCulled = false;
   const plano = new THREE.Scene().add(malla), fija = new THREE.Camera();
   const paso = (cuerpo, uniforms, extra) => new THREE.ShaderMaterial({
-    uniforms, depthTest: false, depthWrite: false, ...extra,
+    uniforms, defines: transparente ? { CLARO: 1 } : {}, depthTest: false, depthWrite: false, ...extra,
     vertexShader: 'varying vec2 v; void main() { v = position.xy * .5 + .5; gl_Position = vec4(position.xy, 0., 1.); }',
     fragmentShader: `varying vec2 v; ${cuerpo}`,
   });
@@ -28,16 +29,20 @@ function crearAcabado(THREE, { apertura = .012, margen = .6, resplandor = .3, um
   // Desenfoque a media resolución: muestras en espiral; lo de atrás no se derrama sobre lo que está adelante.
   const enfoque = paso(`${optica} uniform sampler2D imagen; uniform vec2 punto;
     void main() {
-      float d = hondo(v), c = borroso(d), n = 1., borde = c; vec3 suma = min(texture2D(imagen, v).rgb, 12.);
+      float d = hondo(v), c = borroso(d), n = 1., borde = c; vec4 suma = min(texture2D(imagen, v), 12.);
       for (int i = 1; i < 40; i++) {
         float r = sqrt(float(i) / 40.) * radio, a = float(i) * 2.39996;
         vec2 p = v + vec2(cos(a), sin(a)) * r * punto;
         float ds = hondo(p), cs = borroso(ds);
         if (ds > d) cs = min(cs, c * 2.);
         float m = smoothstep(r - 1., r + 1., cs);
-        suma += mix(suma / n, min(texture2D(imagen, p).rgb, 12.), m); n += 1.; borde = max(borde, m * cs);
+        suma += mix(suma / n, min(texture2D(imagen, p), 12.), m); n += 1.; borde = max(borde, m * cs);
       }
-      gl_FragColor = vec4(suma / n, borde / max(radio, .001));
+      #ifdef CLARO
+        gl_FragColor = suma / n;
+      #else
+        gl_FragColor = vec4(suma.rgb / n, borde / max(radio, .001));
+      #endif
     }`, u({ ...comun, imagen: null, punto: new THREE.Vector2() }));
   const brillo = paso(`uniform sampler2D imagen; uniform float umbral;
     void main() { vec3 c = min(texture2D(imagen, v).rgb, 12.); float l = max(c.r, max(c.g, c.b)); gl_FragColor = vec4(c * smoothstep(umbral * .7, umbral * 1.6, l), 1.); }`, u({ imagen: null, umbral }));
@@ -46,9 +51,21 @@ function crearAcabado(THREE, { apertura = .012, margen = .6, resplandor = .3, um
   const sube = paso(`uniform sampler2D imagen; uniform vec2 punto;
     void main() { vec3 c = vec3(0.); for (int x = -1; x < 2; x++) for (int y = -1; y < 2; y++) c += texture2D(imagen, v + vec2(x, y) * punto).rgb * float((2 - abs(x)) * (2 - abs(y))); gl_FragColor = vec4(c / 16., 1.); }`,
   u({ imagen: null, punto: new THREE.Vector2() }), { blending: THREE.AdditiveBlending });
-  const final = paso(`uniform sampler2D imagen, suave, halo; uniform float enfocar, resplandor, vineta, grano, semilla, aspecto;
+  const final = paso(`${optica} uniform sampler2D imagen, suave, halo; uniform float enfocar, resplandor, vineta, grano, semilla, aspecto; uniform vec2 paso;
+    float suyo(vec2 p) { float d = hondo(p); return d > lejos * .95 ? 0. : borroso(d); }
     float azar(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
     void main() {
+      #ifdef CLARO
+        vec4 nitido = texture2D(imagen, v), blando = texture2D(suave, v);
+        // El vacío no se desenfoca solo: recibe lo que se derrama de un vecino borroso. Así los bordes nítidos siguen nítidos.
+        float c0 = suyo(v), k = c0;
+        if (hondo(v) > lejos * .95) for (int i = 0; i < 12; i++) { float a = float(i) * 2.39996; k = max(k, suyo(v + vec2(cos(a), sin(a)) * paso * radio * sqrt((float(i) + .5) / 12.))); }
+        k = smoothstep(.06, .35, k / max(radio, .001)) * enfocar;
+        vec4 m = mix(nitido, blando, k); gl_FragColor = vec4(m.rgb / max(m.a, .001), 1.);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+        gl_FragColor = vec4((gl_FragColor.rgb + (azar(gl_FragCoord.xy + semilla) - .5) * grano) * m.a + sqrt(max(vec3(0.), texture2D(halo, v).rgb * resplandor)) * .5, m.a); return;
+      #endif
       vec4 s = texture2D(suave, v); vec3 c = mix(texture2D(imagen, v).rgb, s.rgb, smoothstep(.04, .3, s.a) * enfocar);
       c += texture2D(halo, v).rgb * resplandor;
       vec2 p = (v - .5) * vec2(min(aspecto, 1.5), 1.); c *= 1. - vineta * smoothstep(.25, 1., length(p));
@@ -57,7 +74,7 @@ function crearAcabado(THREE, { apertura = .012, margen = .6, resplandor = .3, um
       #include <colorspace_fragment>
       float l = dot(gl_FragColor.rgb, vec3(.3, .6, .1)); // el grano se nota en los medios, no en negros ni blancos
       gl_FragColor.rgb += (azar(gl_FragCoord.xy + semilla) - .5) * grano * (.35 + 2.6 * l * (1. - l));
-    }`, u({ imagen: null, suave: null, halo: null, enfocar: 1, resplandor, vineta, grano, semilla: 0, aspecto: 1 }), { toneMapped: true });
+    }`, u({ ...comun, imagen: null, suave: null, halo: null, enfocar: 1, resplandor, vineta, grano, semilla: 0, aspecto: 1, paso: new THREE.Vector2() }), { toneMapped: true });
 
   const opciones = { type: THREE.HalfFloatType, depthBuffer: false };
   const base = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4, depthTexture: new THREE.DepthTexture(1, 1) });
@@ -91,7 +108,8 @@ function crearAcabado(THREE, { apertura = .012, margen = .6, resplandor = .3, um
       r.autoClear = solo;
       const f = final.uniforms;
       f.imagen.value = base.texture; f.suave.value = medio.texture; f.halo.value = halos[0].texture; f.enfocar.value = nivel === 2 ? 1 : 0;
-      f.semilla.value = (f.semilla.value + 17.13) % 512; f.aspecto.value = w / h;
+      for (const n of ['fondo', 'cerca', 'lejos', 'foco', 'radio']) f[n].value = enfoque.uniforms[n].value;
+      f.semilla.value = (f.semilla.value + 17.13) % 512; f.aspecto.value = w / h; f.paso.value.set(1 / w, 1 / h);
       lanzar(r, final, null);
     },
     /** Lo llama el escenario si el equipo no llega: quita el enfoque y luego el resto, antes de bajar la nitidez. */

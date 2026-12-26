@@ -2,7 +2,8 @@
 // Abre la página en un navegador, la captura en varios tamaños y mide lo que el código no muestra.
 // node mirar.mjs <archivo.html | http://...> [--salida carpeta] [--alturas 0,50,100]
 // Requiere Playwright: npm i -D playwright && npx playwright install chromium
-import { mkdirSync, existsSync } from 'node:fs';
+import { mkdirSync, existsSync, readdirSync } from 'node:fs';
+import { homedir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { createRequire } from 'node:module';
@@ -21,7 +22,7 @@ const salida = opcion('--salida', 'capturas'), alturas = opcion('--alturas', '0,
 mkdirSync(salida, { recursive: true });
 const VISTAS = [
   { n: 'celular', width: 390, height: 780, tactil: true }, { n: 'tableta', width: 768, height: 1024, tactil: true },
-  { n: 'escritorio', width: 1440, height: 900 }, { n: 'sin-movimiento', width: 1440, height: 900, reducido: true },
+  { n: 'intermedia', width: 1100, height: 760 }, { n: 'escritorio', width: 1440, height: 900 }, { n: 'sin-movimiento', width: 1440, height: 900, reducido: true },
 ];
 
 /** Corre dentro de la página. */
@@ -37,6 +38,8 @@ function medir(tactil) {
   if (n1 !== 1) h.push(`aviso: hay ${n1} títulos h1 visibles; conviene uno`);
   let previo = 0;
   for (const t of document.querySelectorAll('h1,h2,h3,h4,h5,h6')) { if (!visible(t)) continue; const k = +t.tagName[1]; if (previo && k > previo + 1) h.push(`aviso: salto de h${previo} a h${k} en ${quien(t)}`); previo = k; }
+  const marca = document.body.innerText.match(/[^\n]{0,24}(?:por confirmar|\[[^\]\n]{3,40}\]|lorem ipsum|XXX)[^\n]{0,16}/i);
+  if (marca) h.push(`error: dato pendiente a la vista: "${marca[0].trim()}". Quitarlo de la página y avisar en la entrega`);
   if (!document.title.trim()) h.push('error: falta el título de la página');
   if (!document.querySelector('meta[name=description]')?.content) h.push('aviso: falta la descripción para buscadores');
   const minimo = tactil ? 44 : 24;
@@ -62,7 +65,7 @@ function medir(tactil) {
   const vistos = new Set(), nodos = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   while (nodos.nextNode()) {
     const e = nodos.currentNode.parentElement;
-    if (!nodos.currentNode.data.trim() || vistos.has(e) || !visible(e) || e.closest('script,style,noscript,svg,canvas,[disabled],[aria-disabled=true]')) continue;
+    if (!nodos.currentNode.data.trim() || vistos.has(e) || !visible(e) || e.closest('script,style,noscript,svg,canvas,[disabled],[aria-disabled=true],[aria-hidden=true]')) continue;
     vistos.add(e);
     let fondo = null, dudoso = false;
     for (let p = e; p && !fondo && !dudoso; p = p.parentElement) {
@@ -83,7 +86,20 @@ function medir(tactil) {
   return h;
 }
 
-const navegador = await chromium.launch(process.env.NAVEGADOR ? { executablePath: process.env.NAVEGADOR } : {});
+/** Playwright pide su versión exacta de Chromium. Si no está, sirve otra ya instalada o el Chrome del equipo. */
+async function abrir() {
+  const pide = process.env.NAVEGADOR;
+  if (pide) return chromium.launch({ executablePath: pide });
+  try { return await chromium.launch(); } catch (e) {
+    const casas = [process.env.PLAYWRIGHT_BROWSERS_PATH, '/opt/pw-browsers', join(homedir(), '.cache/ms-playwright'), join(homedir(), 'Library/Caches/ms-playwright'), join(homedir(), 'AppData/Local/ms-playwright')].filter((d) => d && existsSync(d));
+    const dentro = ['chrome-linux/chrome', 'chrome-linux64/chrome', 'chrome-win/chrome.exe', 'chrome-win64/chrome.exe', 'chrome-mac/Chromium.app/Contents/MacOS/Chromium'];
+    for (const c of casas) for (const n of readdirSync(c).filter((x) => /^chromium-\d/.test(x)).sort().reverse()) for (const d of dentro)
+      if (existsSync(join(c, n, d))) try { return await chromium.launch({ executablePath: join(c, n, d) }); } catch { /* probar el siguiente */ }
+    for (const channel of ['chrome', 'msedge']) try { return await chromium.launch({ channel }); } catch { /* probar el siguiente */ }
+    console.error(`No se pudo abrir un navegador. Instala uno con: npx playwright install chromium\n${e.message.split('\n')[0]}`); process.exit(2);
+  }
+}
+const navegador = await abrir();
 let errores = 0;
 for (const v of VISTAS) {
   const ctx = await navegador.newContext({ viewport: { width: v.width, height: v.height }, hasTouch: !!v.tactil, reducedMotion: v.reducido ? 'reduce' : 'no-preference' });

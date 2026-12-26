@@ -29,13 +29,21 @@ El revisor lee código, no ve la página. Mide contraste solo cuando texto y fon
 node "${CLAUDE_PLUGIN_ROOT}/skills/revision-interfaz/scripts/mirar.mjs" <archivo.html o http://localhost:3000>
 ```
 
-`scripts/mirar.mjs` captura celular, tableta, escritorio y movimiento reducido, y mide desbordes, contraste real, nombres accesibles, áreas de toque, títulos, imágenes rotas y errores de JavaScript. No opina del contraste sobre imágenes o lienzos: mirarlo en la captura. Necesita Playwright. Después, abrir las capturas y mirarlas una por una.
+`scripts/mirar.mjs` captura celular, tableta, ventana intermedia, escritorio y movimiento reducido, y mide desbordes, datos pendientes a la vista, contraste real, nombres accesibles, áreas de toque, títulos, imágenes rotas y errores de JavaScript. No opina del contraste sobre imágenes o lienzos: mirarlo en la captura. Necesita Playwright para Node (`npm i -D playwright`); usa el Chromium o Chrome que encuentre. Sin internet las fuentes de Google no cargan y el texto ocupa otro ancho.
+
+Después, abrir las capturas y mirarlas una por una, buscando lo que ninguna medida detecta:
+
+- Cosas encimadas: un botón sobre un dibujo, un letrero que tapa otro, etiquetas que chocan en 390 px.
+- Figuras cortadas o piezas sueltas a mitad de una animación.
+- Titulares que chocan con la imagen entre 1000 y 1200 px.
+
+Si hay formulario o demostración, usarlos de verdad: llenar mal, corregir, enviar.
 
 Un navegador de pruebas no suele tener GPU: en páginas 3D mostrará la imagen fija. Revisar la escena viva en un navegador normal o decir que falta.
 
 Si no se puede instalar, usar el navegador disponible y cubrir a mano:
 
-- 390 × 780, 768 × 1024 y 1440 × 900.
+- 390 × 780, 768 × 1024, 1100 × 760 y 1440 × 900.
 - Arriba, a media página y al final. En scroll 3D, también en pleno viaje.
 - Con movimiento reducido activado.
 - Con el texto real más largo y al 200 % de zoom.
@@ -62,4 +70,4 @@ Lugar, consecuencia y arreglo. Decir también qué funciona y conviene conservar
 
 ## 5. Pulir
 
-Cambiar lo necesario sin rediseñar lo que no se pidió. Repetir los pasos 1 y 2 tras corregir. Terminar cuando no haya errores y las capturas nuevas confirmen el arreglo.
+Cambiar lo necesario sin rediseñar lo que no se pidió. Repetir los pasos 1 y 2 tras corregir. Terminar cuando no queden errores reales y las capturas nuevas confirmen el arreglo. Si un hallazgo es falso, decir por qué y seguir.
