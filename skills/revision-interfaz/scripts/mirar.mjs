@@ -86,6 +86,19 @@ function medir(tactil) {
   return h;
 }
 
+/** Fotos estiradas, o recortadas hasta perder más de la mitad. Corre al final, cuando ya cargaron las diferidas. */
+function medirFotos() {
+  const h = [];
+  for (const i of document.images) {
+    const w = i.clientWidth, a = i.clientHeight, s = getComputedStyle(i).objectFit;
+    if (!i.naturalWidth || w < 40 || a < 40) continue;
+    const k = (w / a) / (i.naturalWidth / i.naturalHeight), f = i.currentSrc.startsWith('data:') ? 'imagen incrustada' : i.currentSrc.split('/').pop().slice(0, 40);
+    if (s === 'fill' && Math.abs(k - 1) > 0.06) h.push(`error: imagen deformada: ${f}; falta height:auto u object-fit`);
+    else if (s === 'cover' && Math.min(k, 1 / k) < 0.5) h.push(`aviso: se ve menos de la mitad de ${f}; confirmar que el recorte sea a propósito`);
+  }
+  return h;
+}
+
 /** Playwright pide su versión exacta de Chromium. Si no está, sirve otra ya instalada o el Chrome del equipo. */
 async function abrir() {
   const pide = process.env.NAVEGADOR;
@@ -103,9 +116,9 @@ const navegador = await abrir();
 let errores = 0;
 for (const v of VISTAS) {
   const ctx = await navegador.newContext({ viewport: { width: v.width, height: v.height }, hasTouch: !!v.tactil, reducedMotion: v.reducido ? 'reduce' : 'no-preference' });
-  const p = await ctx.newPage(), consola = new Set();
+  const p = await ctx.newPage(), consola = new Set(), perdidos = new Set();
   p.on('pageerror', (e) => consola.add(`error: fallo de JavaScript: ${e.message}`));
-  p.on('requestfailed', (r) => consola.add(`aviso: no cargó ${r.url().slice(0, 100)}`));
+  p.on('requestfailed', (r) => perdidos.add(r.url()));
   await p.goto(url, { waitUntil: 'load' }); await p.waitForTimeout(1500);
   const lista = await p.evaluate(medir, !!v.tactil);
   for (const y of alturas) {
@@ -113,7 +126,9 @@ for (const v of VISTAS) {
     await p.waitForTimeout(900);
     await p.screenshot({ path: join(salida, `${v.n}-${y}.jpg`), type: 'jpeg', quality: 80 });
   }
-  const todo = [...new Set([...consola, ...lista])].sort((a, b) => b.startsWith('error') - a.startsWith('error'));
+  // Agrupados: cien cuadros que faltan no deben tapar los demás hallazgos.
+  if (perdidos.size) consola.add(`aviso: no cargó ${[...perdidos][0].slice(0, 100)}${perdidos.size > 1 ? ` y ${perdidos.size - 1} archivos más` : ''}`);
+  const todo = [...new Set([...consola, ...lista, ...await p.evaluate(medirFotos)])].sort((a, b) => b.startsWith('error') - a.startsWith('error'));
   errores += todo.filter((x) => x.startsWith('error')).length;
   console.log(`\n${v.n} (${v.width}×${v.height}): ${todo.length ? '' : 'sin hallazgos'}`); todo.slice(0, 20).forEach((x) => console.log(`  ${x}`)); if (todo.length > 20) console.log(`  y ${todo.length - 20} más`);
   await ctx.close();

@@ -54,7 +54,7 @@ Tres o cuatro tomas; cada una enseña algo que la anterior no mostraba.
 
 - Que algo cambie además de la cámara: una luz que se enciende, una pieza que se abre.
 - Que el último cuadro sea del color de fondo de la sección siguiente: la película desemboca en la página sin corte.
-- Dejar en cada toma una zona tranquila para el texto.
+- Dejar en cada toma una zona tranquila para el texto. En la portada, medirla antes de mover la cámara: con un titular grande, el objeto empieza pasado el 40 % del ancho en horizontal, y deja libre el 40 % de abajo en vertical. Si no cabe, quitar partes de la escena antes que achicar el protagonista.
 
 ## 3. Rodar
 
@@ -66,13 +66,15 @@ Tres o cuatro tomas; cada una enseña algo que la anterior no mostraba.
 | `scripts/pescado-sal.py` | Miles de granos que caen, sin simulación |
 | `scripts/teclado-piezas.py` | Construir piezas en código, separarlas y volver a armarlas |
 
+Un lugar o un servicio (mercado, taller, ruta de reparto) también se puede rodar como **maqueta**: módulos simples repetidos con variaciones de tamaño y color, un objeto protagonista que la recorre y letreros con texto real en 3D. No pide modelos ajenos, rinde rápido porque casi no hay reflejos, y muestra algo que una pantalla de la app no puede. Usar el color `Standard` en vez de AgX si los colores deben coincidir con los de la marca.
+
 ```bash
 pip install bpy pillow
 python3 mi-pelicula.py modelo.glb salida/ --prueba   # ocho momentos en chico
 python3 mi-pelicula.py modelo.glb salida/            # todos los cuadros
 ```
 
-1. Rodar siempre primero la prueba, mirarla y corregir. Medir ahí cuánto tarda un cuadro y avisar el total. Con una tarjeta compatible (NVIDIA, AMD, Apple, Intel Arc) el script la usa solo. Sin ella, un cuadro de 1600 × 900 toma cerca de 40 segundos en dos núcleos.
+1. Rodar siempre primero la prueba, mirarla y corregir. **Montar esos cuadros en la página con el texto real encima** antes de lanzar el render completo: un titular que tapa el objeto se descubre ahí gratis y después cuesta una hora. Medir ahí cuánto tarda un cuadro y avisar el total. Con una tarjeta compatible (NVIDIA, AMD, Apple, Intel Arc) el script la usa solo. Sin ella, un cuadro de 1600 × 900 toma cerca de 40 segundos en dos núcleos.
 2. Fondo casi negro y pocas luces: una principal, un contraluz frío y una en la pared para separar el objeto.
 3. En metal y vidrio lo que se ve es el reflejo de la luz. Usar paneles rectangulares y moverlos hasta que dibujen la forma.
 4. Desenfoque visible pero con el sujeto entero nítido. El foco también viaja entre tomas.
@@ -108,6 +110,7 @@ crearPelicula({
 - Entre el `data-a` de una sección y el `data-de` de la siguiente la película viaja sola.
 - `foco` dice qué parte se conserva si la pantalla recorta la imagen.
 - Los últimos cuadros se funden con el color de la página mediante una capa CSS (`#fin` en las plantillas).
+- Si la escena tiene un fondo liso que sigue en la página, medir su color en un cuadro ya renderizado y usar ese valor en el CSS: el que se escribió en el material no sale igual.
 - El primer cuadro va también como fondo CSS y con `preload`: se ve al instante y queda si algo falla.
 - El módulo baja de lo grueso a lo fino, mantiene descomprimidos solo los cuadros cercanos y se detiene al llegar.
 - Con movimiento reducido o ahorro de datos muestra un cuadro por sección.
@@ -116,6 +119,6 @@ crearPelicula({
 
 - Texto legible sobre todos los cuadros que pasan detrás, no solo el primero.
 - Bajar rápido, subir y recargar a media página: el cuadro corresponde al texto.
-- Celular en vertical y apaisado.
+- Celular en vertical y apaisado, y una ventana casi cuadrada (1040 × 990), que es donde el recorte acerca el objeto al título. Se corrige con `foco`.
 - Logos y marcas dentro del modelo fuera de cuadro.
 - Cerrar con `revision-interfaz`.

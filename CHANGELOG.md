@@ -1,5 +1,15 @@
 # Cambios
 
+## 0.6.1
+
+Lo que se aprendió al hacer con Telar una página real, la de [Ollada](https://github.com/s7ex-j/ollada).
+
+- **Antes del render largo,** se montan los cuadros de prueba en la página con el texto encima. La guía dice cuánto espacio dejar para el titular.
+- **Maquetas:** cómo rodar un lugar o un servicio con módulos construidos en código.
+- **Capturas de una app:** cuándo recortarlas en celular y cuándo rehacer la función en la página.
+- **Prueba del recorrido:** cada pantalla de la página muestra una idea entera.
+- El revisor detecta fotos deformadas o demasiado recortadas, y agrupa los archivos que no cargan.
+
 ## 0.6.0 (26 de diciembre de 2026)
 
 - **Comparación a ciegas con y sin el plugin.** Mostró que las reglas volvían tímidas las portadas; se corrigieron las skills y se repitió la prueba. Resultados en `docs/comparacion.md`.

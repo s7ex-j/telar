@@ -48,6 +48,8 @@ Una herramienta de trabajo diario rara vez pasa de 1 y 1. Una campaña o un port
 - ¿El protagonista es enorme? Si cabe en una tarjeta, agrandarlo hasta que incomode y recién ahí decidir. Quedarse corto es el error más frecuente al seguir reglas.
 - ¿Muestra lo que la persona quiere, no lo que teme? A quien le asusta la aguja no se lo recibe con una aguja.
 
+**Prueba del recorrido:** en 1440 × 900, bajar de a una pantalla. Cada parada muestra una idea entera, con su titular y su demostración en el mismo encuadre. Si hay que bajar para entender la que se está viendo, sobra alto o falta una decisión.
+
 ## Las plantillas no son un estilo
 
 Los archivos de `assets/` enseñan una técnica con un negocio inventado. Al adaptarlos deben cambiar la paleta, la letra, el encuadre, las formas y todo el texto. Si alguien que vio la plantilla la reconoce en el resultado, falta trabajo. No usar la misma técnica 3D en dos proyectos seguidos del mismo usuario sin motivo.

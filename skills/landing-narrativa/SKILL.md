@@ -47,12 +47,16 @@ No repetir la misma estructura dos veces seguidas. Texto a un lado e imagen al o
 
 `assets/secciones.html` muestra seis de estas formas ya construidas y adaptables a móvil. Tomar la estructura, no el aspecto.
 
+**Capturas de una app.** Una pantalla de escritorio entera es ilegible en 390 px: ahí recortarla a la parte que importa (`object-fit: cover` con `object-position`) o usar la captura del celular. Mejor aún, rehacer en HTML la única función que convence y dejar que se vea ocurrir: seis pedidos que se juntan en cuatro tandas explican más que la pantalla donde pasa.
+
 ## Escribir
 
 - Titular: algo que solo este negocio puede decir. Un afinador de pianos: "Tu piano, afinado sin sacarlo de la sala" supera a "Pasión por la música". Usar solo hechos que dio el cliente.
 - Nombres, medidas, horarios y precios en lugar de adjetivos.
 - Botones con verbo y objeto: "Reservar una mesa". La misma acción conserva su nombre en toda la página.
 - No inventar testimonios, clientes, premios ni cifras. Si faltan, la sección se arma sin ellos y se avisa en la entrega. Un ejemplo ilustrativo se permite si está rotulado como ejemplo.
+- Si el titular promete un orden ("empieza la noche anterior"), la sección sigue ese orden, también en celular.
+- Una cifra favorable va con su límite al lado: de dónde sale y cuándo no se cumple. Si el producto aún no tiene clientes, decirlo y convertirlo en la invitación.
 - Leer en voz alta. Quitar lo que nadie diría.
 
 ## 3D en una landing
