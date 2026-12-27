@@ -1,5 +1,12 @@
 # Cambios
 
+## 0.8.0
+
+- **App pulida, rehecha.** El fondo es una retícula de luces con cuerdas simuladas que ceden, se abomban y se balancean al mover el cursor, en toda la página. Los celulares de la portada cambian su color.
+- **Más interacciones en la misma plantilla:** menú con cortina desenfocada, dock que se agranda, carril que se arrastra, resplandor de puntos en las tarjetas, color de la página a elección, compra acoplada que se transforma, precio con equipos y celulares, y botón de pausa.
+- **Guía nueva:** cómo hacer un fondo de puntos que reacciona al cursor, sin GPU ni librerías.
+- La familia de estilo «sistema» explica el fondo vivo y la respuesta al cursor.
+
 ## 0.7.0
 
 - **Plantilla nueva, Isla viva:** la página de una app inventada, contada por un panel que cambia de forma. Trae pantalla que se abre con el scroll, archivos que se arrastran, piezas que se quitan y se agregan, precio que rueda y barra de compra acoplada. HTML, CSS y JavaScript, sin librerías.

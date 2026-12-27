@@ -18,6 +18,8 @@ Preguntar qué material o proceso del tema se comporta así. Un taller textil ti
 
 Copiar, cambiar formas, paleta y texto. Recetas sueltas en `references/recetas.md`.
 
+Para un fondo que reacciona al cursor sin GPU, leer `references/reticula-cursor.md`: una retícula de puntos que se abomba bajo el cursor.
+
 ## Partículas
 
 - Guardar todas las formas como atributos y mezclar en el shader de vértices. No mover puntos con JavaScript.

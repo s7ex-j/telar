@@ -51,7 +51,7 @@ Para fijarlo en una página, escribe `<html lang="es" data-modo="estudio">`.
 | Taller de cámaras | `scripts/taller-camaras.py` (modelo, luces, puntos de cámara) y volver a renderizar; en el HTML, `data-de` y `data-a` |
 | Pescado a la sal | `scripts/pescado-sal.py`: forma del montículo, cantidad de granos y tiempos; en el HTML, la receta |
 | Teclado por piezas | `scripts/teclado-piezas.py`: cada pieza es una función, y `ALTOS` dice cuánto se separa |
-| App pulida | `DATOS` (lo que lista el panel), `PASOS` (qué muestra en cada frase), `--azul` y los fondos, que se hacen con `grabar.py` |
+| App pulida | `DATOS` (lo que lista el panel), `PASOS` (qué muestra en cada frase), `cuerdas` (las figuras del fondo), `PROGRAMAS` (el dock), `TINTES` y los fondos, que se hacen con `grabar.py` |
 | Isla viva | Los `.estado` de la isla, las frases con su `data-hora`, la tabla `DIA` (cielo y luz) y `dibujarCerro` |
 | Capas de una interfaz | El HTML de cada `.capa` y su altura `--z` |
 
