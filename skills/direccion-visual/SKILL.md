@@ -1,6 +1,6 @@
 ---
 name: direccion-visual
-description: This skill should be used when choosing or fixing the look of a web interface - color palette, typography, grid, spacing, tone. Triggers include "elige una paleta", "qué tipografía uso", "se ve genérico", "se ve plano", "dale personalidad", "define el estilo", "sistema de diseño", "tokens", "make it look distinctive", "pick fonts", "color palette".
+description: This skill should be used when choosing or fixing the look of a web interface - color palette, typography, grid, spacing, tone. Triggers include "elige una paleta", "qué tipografía uso", "se ve genérico", "se ve plano", "dale personalidad", "define el estilo", "sistema de diseño", "tokens", "algo como esta página", "estilo Apple", "estilo macOS", "más sobrio", "minimalista", "make it look distinctive", "pick fonts", "color palette".
 ---
 
 # Dirección visual
@@ -12,6 +12,10 @@ Convertir un tema en decisiones de color, letra y composición que no servirían
 Listar de seis a diez cosas físicas del tema: materiales, herramientas, envases, letreros, papeles, luz del lugar. De ahí salen las decisiones. Una ferretería tiene etiquetas de precio, cajones numerados y acero; no "azul confianza".
 
 Elegir **una** para que sea el gesto principal. Llevarlo a una escala que sorprenda. El resto de la página se mantiene callado para que se note; callado no significa bandas de color con título y lista una tras otra.
+
+## Elegir la familia de estilo
+
+El mundo dice qué se muestra; la familia, con qué tono: sistema, cartel vivo, cine, editorial, técnico, artesano, lujo callado, crudo o institucional claro. Leer `references/estilos.md` antes de fijar paleta y letra. Una referencia del usuario manda sobre cualquier preferencia de esta guía.
 
 ## Color
 

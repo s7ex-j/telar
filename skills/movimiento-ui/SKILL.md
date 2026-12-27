@@ -1,6 +1,6 @@
 ---
 name: movimiento-ui
-description: This skill should be used when adding or fixing interface motion without WebGL - transitions, microinteractions, scroll reveals, page transitions, gestures, CSS 3D layers. Triggers include "anima este botón", "transiciones", "microinteracciones", "animación al hacer scroll", "se siente tosco", "va lento", "vista explotada", "3D con CSS", "tilt", "page transition", "animate this".
+description: This skill should be used when adding or fixing interface motion without WebGL - transitions, microinteractions, scroll reveals, page transitions, gestures, CSS 3D layers. Triggers include "anima este botón", "transiciones", "microinteracciones", "animación al hacer scroll", "se siente tosco", "va lento", "vista explotada", "3D con CSS", "tilt", "isla dinámica", "panel que crece", "arrastrar y soltar", "página para mi app", "page transition", "dynamic island", "morphing panel", "animate this".
 ---
 
 # Movimiento de interfaz
@@ -59,6 +59,10 @@ Suficiente para tarjetas que se inclinan, vistas explotadas y pilas de pantallas
 `overflow`, `filter`, `opacity` menor a 1 y `mask` en `.objeto` aplanan la escena. Ponerlos en las capas o en `.vista`.
 
 Copiar y adaptar `assets/capas-interfaz.html`: una pantalla que se separa en capas con el scroll, con HTML real, texto nítido y sin librerías. Cambiar el contenido de las capas, sus alturas `--z`, los pasos y la paleta. Para objetos con volumen (casas, paquetes, una calle), leer `references/cajas-3d.md`.
+
+## Un panel que cambia de forma
+
+Para la página de una app, o para avisos y bandejas que crecen y se achican: copiar `assets/isla-viva.html` y leer `references/isla-viva.md`. Incluye resorte en CSS, pantalla que se abre con el scroll, arrastrar y soltar, selector con píldora, precio que rueda y barra de compra acoplada.
 
 ## Una sección que avanza con el scroll
 

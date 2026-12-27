@@ -22,7 +22,7 @@ Preguntar solo lo que cambia el resultado y no se puede deducir, en una sola tan
 
 ## 2. Fijar la dirección
 
-Pensar tres ideas centrales distintas y descartar la primera, que suele ser la de todos. Con la elegida, escribir estas líneas antes del código. Mostrarlas al usuario si el trabajo es grande.
+Leer `direccion-visual/references/estilos.md`. **Si el usuario mandó una página de referencia, respetar su familia de estilo**: colores, letra, densidad y movimiento van hacia ella, no hacia lo que este plugin suele hacer. Sin referencia, pensar tres ideas centrales de tres familias distintas y descartar la primera, que suele ser la de todos. Con la elegida, escribir estas líneas antes del código. Mostrarlas al usuario si el trabajo es grande.
 
 1. **Mundo:** objetos, materiales, oficios y palabras propias del tema.
 2. **Idea central:** la única cosa que alguien recordará.

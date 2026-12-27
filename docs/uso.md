@@ -35,6 +35,8 @@ Para fijarlo en una página, escribe `<html lang="es" data-modo="estudio">`.
 | "Que mi producto se vea como en un comercial, pero que cargue en cualquier celular" | `escena-prerenderizada` |
 | "Tengo un video de mi producto girando, úsalo en la portada" | `escena-prerenderizada` |
 | "¿De dónde saco un modelo 3D gratis para mi página?" | `escena-prerenderizada` |
+| "Hazla sobria, tipo macOS" o "algo como esta página: (enlace)" | `telar`, `direccion-visual`, `landing-narrativa` |
+| "Una página para mi app, con un panel que cambie de forma" | `movimiento-ui`, `landing-narrativa` |
 | "El menú se siente lento" | `movimiento-ui` |
 | "¿Está lista para publicar?" | `revision-interfaz` |
 
@@ -49,6 +51,8 @@ Para fijarlo en una página, escribe `<html lang="es" data-modo="estudio">`.
 | Taller de cámaras | `scripts/taller-camaras.py` (modelo, luces, puntos de cámara) y volver a renderizar; en el HTML, `data-de` y `data-a` |
 | Pescado a la sal | `scripts/pescado-sal.py`: forma del montículo, cantidad de granos y tiempos; en el HTML, la receta |
 | Teclado por piezas | `scripts/teclado-piezas.py`: cada pieza es una función, y `ALTOS` dice cuánto se separa |
+| App pulida | `DATOS` (lo que lista el panel), `PASOS` (qué muestra en cada frase), `--azul` y los fondos, que se hacen con `grabar.py` |
+| Isla viva | Los `.estado` de la isla, las frases con su `data-hora`, la tabla `DIA` (cielo y luz) y `dibujarCerro` |
 | Capas de una interfaz | El HTML de cada `.capa` y su altura `--z` |
 
 ## Silenciar una regla del revisor

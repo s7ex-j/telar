@@ -1,6 +1,6 @@
 # Telar
 
-Plugin para que Claude diseñe interfaces web con una idea propia en cada proyecto, también en 3D. Trae diez skills, nueve plantillas y herramientas de revisión. **[Ver la galería en vivo](https://s7ex-j.github.io/telar/)**
+Plugin para que Claude diseñe interfaces web con una idea propia en cada proyecto, también en 3D. Trae diez skills, once plantillas y herramientas de revisión. **[Ver la galería en vivo](https://s7ex-j.github.io/telar/)**
 
 [![La cámara rodea una cámara antigua de fuelle, pasa de la luz roja a la del taller y entra por el lente](docs/clips/taller-camaras.avif)](https://s7ex-j.github.io/telar/skills/escena-prerenderizada/assets/taller-camaras.html)
 
@@ -36,6 +36,7 @@ Todo lo que se ve está grabado de las plantillas en uso.
 
 | | |
 |---|---|
+| [![Una computadora se acerca y un panel de vidrio busca entre lo copiado](docs/clips/app-pulida.avif)](https://s7ex-j.github.io/telar/skills/landing-narrativa/assets/app-pulida.html) **App pulida.** Negro, vidrio y un solo color. El panel funciona: copia algo de la página y aparece. | [![Un panel cambia de forma mientras un cerro de casas pasa del día a la noche](docs/clips/isla-viva.avif)](https://s7ex-j.github.io/telar/skills/movimiento-ui/assets/isla-viva.html) **Isla viva.** Un panel que cambia de forma mientras pasa el día. Sin librerías. |
 | [![Miles de granos de sal caen y cubren un pescado entero](docs/clips/pescado-sal.avif)](https://s7ex-j.github.io/telar/skills/escena-prerenderizada/assets/pescado-sal.html) **Pescado a la sal.** Película con 85 000 granos que caen al bajar. | [![Un interruptor de teclado se desarma en el aire](docs/clips/teclado-piezas.avif)](https://s7ex-j.github.io/telar/skills/escena-prerenderizada/assets/teclado-piezas.html) **Teclado por piezas.** Se desarma, se arma y suena. Hecho solo con código. |
 | [![La cámara cruza salas de color al bajar](docs/clips/recorrido-salas.avif)](https://s7ex-j.github.io/telar/skills/scroll-3d/assets/recorrido-salas.html) **Recorrido por salas.** La cámara camina con el scroll. | [![Un anillo de afiches gira al arrastrarlo](docs/clips/anillo-afiches.avif)](https://s7ex-j.github.io/telar/skills/escena-3d/assets/anillo-afiches.html) **Anillo de afiches.** Se gira con la mano o el teclado. |
 | [![Un tejido 3D cede bajo el cursor y se vuelve a tejer con otro diseño](docs/clips/tela-viva.avif)](https://s7ex-j.github.io/telar/skills/shaders-particulas/assets/tela-viva.html) **Tela viva.** Hilos que reaccionan al cursor. | [![Un grano de café se deshace en puntos y forma una taza](docs/clips/grano-a-taza.avif)](https://s7ex-j.github.io/telar/skills/shaders-particulas/assets/grano-a-taza.html) **Del grano a la taza.** Miles de puntos que cambian de forma. |

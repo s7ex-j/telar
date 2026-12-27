@@ -1,5 +1,13 @@
 # Cambios
 
+## 0.7.0
+
+- **Plantilla nueva, Isla viva:** la página de una app inventada, contada por un panel que cambia de forma. Trae pantalla que se abre con el scroll, archivos que se arrastran, piezas que se quitan y se agregan, precio que rueda y barra de compra acoplada. HTML, CSS y JavaScript, sin librerías.
+- **Plantilla nueva, App pulida:** otra app inventada en un tono opuesto, sobrio y de sistema. Negro, vidrio, un solo color, computadora que se acerca con el scroll y un panel que busca, filtra y recibe lo que copias de la página.
+- **Nueve familias de estilo.** Telar tendía siempre a lo colorido e ilustrado. Ahora elige entre tonos distintos y, si le das una página de referencia, respeta la suya.
+- `grabar.py`: convierte un render o una foto en un grabado de un solo color.
+- Guía para construir el panel que cambia de forma.
+
 ## 0.6.1
 
 Lo que se aprendió al hacer con Telar una página real, la de [Ollada](https://github.com/s7ex-j/ollada).

@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ceja: tu día en el borde de la pantalla</title>
+<meta name="description" content="Plantilla de Telar: un panel que cambia de forma según la hora, una pantalla que se abre con el scroll y archivos que se arrastran.">
+<meta name="theme-color" content="#b9c6ff">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@400..800&family=Funnel+Sans:wght@400..700&display=swap">
+<style>
+/* Pared lavanda, noche índigo y los colores de las casas del cerro. */
+:root { --pared:#b9c6ff; --tinta:#14123a; --suave:#3f3d70; --noche:#14123a; --coral:#ff7350; --sol:#ffd257; --isla:#08070f; --lado:clamp(1.25rem,5vw,5rem);
+  /* Resorte hecho solo con CSS: se pasa un poco y vuelve. Al ser transición, se puede interrumpir a mitad. */
+  --resorte:linear(0,.009,.035 2.1%,.141,.281 6.7%,.723 12.9%,.938 16.7%,1.017,1.047,1.056 24.7%,1.042 28.6%,1.009 38%,.998 44%,.997 52%,1); --salida:cubic-bezier(.2,.8,.2,1) }
+@supports not (transition-timing-function:linear(0,1)) { :root { --resorte:cubic-bezier(.3,1.35,.5,1) } }
+* { box-sizing:border-box; margin:0 }
+html { background:var(--pared); -webkit-text-size-adjust:100% }
+body { color:var(--tinta); font:450 1.125rem/1.5 "Funnel Sans",system-ui,sans-serif }
+h1,h2,h3 { font-family:"Funnel Display",system-ui,sans-serif; font-weight:750; line-height:1; letter-spacing:-.035em; text-wrap:balance }
+h1 { font-size:clamp(2.9rem,min(7.4vw,14svh),8rem) } h2 { font-size:clamp(2.5rem,min(6vw,12svh),6rem) } h2 span,.frases span { color:var(--tenue,var(--suave)) }
+a { color:inherit } p { max-width:44ch; text-wrap:pretty } button { font:inherit; color:inherit; cursor:pointer } :focus-visible { outline:3px solid currentColor; outline-offset:4px }
+.boton { display:inline-flex; align-items:center; justify-content:center; min-height:3.25rem; padding:.4rem 1.6rem; border:0; border-radius:99px; background:var(--tinta); color:#fff; font-weight:650; text-decoration:none; transition:background .15s,transform .12s } .boton:hover { background:#2c2970 } .boton:active { transform:scale(.97) }
+
+/* ---------- La isla: una caja que cambia de tamaño y, dentro, un estado por vez ---------- */
+.isla { position:relative; contain:layout; width:12rem; height:2.75rem; background:var(--isla); color:#fff; border-radius:0 0 1.5rem 1.5rem; font-size:1.0625rem; line-height:1.3;
+  /* telar-ignora anima-maquetacion: caja pequeña y aislada; escalarla deformaría radios y texto */
+  transition:width .7s var(--resorte),height .7s var(--resorte) }
+.isla::before,.isla::after { content:""; position:absolute; top:0; width:1rem; height:1rem; background:radial-gradient(circle at 0 100%,#0000 1rem,var(--isla) calc(1rem + .5px)); right:calc(100% - .5px) } .isla::after { right:auto; left:calc(100% - .5px); transform:scaleX(-1) }
+.isla>.recorte { position:absolute; inset:0; overflow:hidden; border-radius:inherit }
+.estado { position:absolute; top:0; left:50%; width:max-content; max-width:calc(100vw - 3rem); padding:1.1rem 1.4rem 1.3rem; opacity:0; visibility:hidden; transform:translateX(-50%) scale(.94); transform-origin:50% 0; filter:blur(8px); transition:opacity .12s,visibility .12s,filter .12s,transform .12s }
+.estado.activo { opacity:1; visibility:visible; transform:translateX(-50%); filter:none; transition:opacity .28s .1s,visibility 0s,filter .35s .08s,transform .5s .05s var(--salida) }
+.estado small { display:block; color:#b4b1d6; font-size:.9375rem } .estado b { font-weight:650 } .estado.fino { padding:.65rem 1.4rem }
+.fila { display:flex; align-items:center; gap:1rem } .fila>div { min-width:0; flex:1 }
+.isla button { min-height:2.75rem; padding:.3rem 1.15rem; border:0; border-radius:99px; background:#2b2842; color:#fff; font-weight:650; white-space:nowrap; transition:background .15s } .isla button:hover { background:#3d395e } .isla button.fuerte { background:var(--sol); color:var(--tinta) } .isla button.fuerte:hover { background:#ffe08a }
+.icono { flex:none; width:3rem; height:3rem; border-radius:1rem; display:grid; place-items:center; background:#2b2842 } .icono svg { width:1.6rem; height:1.6rem; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round }
+.aro { flex:none; width:4rem; height:4rem; transform:rotate(-90deg) } .aro circle { fill:none; stroke-width:7; stroke:#2b2842 } .aro circle+circle { stroke:var(--coral); stroke-linecap:round; stroke-dasharray:100; stroke-dashoffset:var(--falta,40) } .reloj { font:700 2.5rem/1 "Funnel Display",sans-serif; letter-spacing:-.03em; font-variant-numeric:tabular-nums }
+.hojas { display:flex; gap:.6rem; margin-top:.9rem } .hoja { width:6.5rem; min-width:0; font-size:.875rem; line-height:1.25; overflow-wrap:anywhere } .dibujo { height:4.4rem; border-radius:.7rem; margin-bottom:.4rem; background:var(--c); display:grid; place-items:center; color:var(--tinta); font:750 1.05rem "Funnel Display",sans-serif }
+/* telar-ignora bucle-infinito: se detiene con el botón Pausar y al cambiar de hora */
+.barras { display:flex; gap:.2rem; align-items:center; height:2rem } .barras i { width:.28rem; height:100%; border-radius:1rem; background:var(--coral); transform:scaleY(.25); animation:suena .9s ease-in-out infinite alternate; animation-play-state:var(--suena,paused) } .barras i:nth-child(2n) { animation-duration:.62s; animation-delay:-.3s } .barras i:nth-child(3n) { animation-duration:1.1s; animation-delay:-.7s } @keyframes suena { to { transform:scaleY(1) } }
+.linea { height:.3rem; border-radius:1rem; background:#2b2842; margin:1rem 0 0; overflow:hidden } .linea i { display:block; height:100%; width:62%; background:#fff; border-radius:inherit }
+
+/* ---------- La pantalla que se abre ---------- */
+.tramo { height:760svh; position:relative } .fijo { position:sticky; top:0; height:100svh; overflow:hidden; background:var(--pared) }
+.portada { position:absolute; inset:0 var(--lado) auto; height:50svh; padding-top:clamp(1rem,3svh,2rem); display:grid; grid-template-rows:auto 1fr; will-change:transform }
+.marca { display:flex; justify-content:space-between; align-items:center } .marca b { font:800 1.6rem "Funnel Display",sans-serif; letter-spacing:-.04em; max-width:none } .marca a { font-weight:650; min-height:2.75rem; display:inline-flex; align-items:center }
+.titulo { align-self:center; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,22rem); gap:1.5rem 3rem; align-items:end } .titulo div { display:grid; gap:1.1rem; justify-items:start }
+.pantalla { position:absolute; inset:var(--y,52svh) var(--x,var(--lado)) 0; border:var(--marco,.8rem) solid var(--isla); border-bottom:0; border-radius:var(--r,2.5rem) var(--r,2.5rem) 0 0; overflow:hidden; background:linear-gradient(var(--c1,#8ea6ff),var(--c2,#ffc2a1)); contain:strict }
+.astro { position:absolute; left:0; top:0; width:clamp(5rem,9vw,9rem); aspect-ratio:1; border-radius:50%; background:var(--luz,#fff2c4); transform:translate(var(--ax,20vw),var(--ay,30svh)) translate(-50%,-50%); box-shadow:0 0 0 1.6rem rgb(255 255 255/.14),0 0 0 3.6rem rgb(255 255 255/.09) }
+.cerro { position:absolute; bottom:0; left:50%; width:max(100vw,calc(100svh*16/9)); height:100svh; transform:translate(-50%,7svh) } .cerro canvas { position:absolute; inset:0; width:100%; height:100% } #oscuro { opacity:var(--osc,0) }
+.pantalla .isla { position:absolute; top:calc(var(--marco,.8rem)*-.1); left:50%; translate:-50% 0; z-index:3 }
+/* Por encima de la pantalla, no dentro: así pueden salir a la página cuando no hay movimiento. */
+.frases { list-style:none; padding:0; position:absolute; left:var(--lado); top:max(12rem,23svh); z-index:2; color:var(--letra,var(--tinta)); --tenue:color-mix(in srgb,var(--letra,var(--tinta)) 72%,transparent) }
+.frases li { position:absolute; width:min(88vw,37rem); font:750 clamp(2rem,min(4.2vw,8svh),4rem)/1.02 "Funnel Display",sans-serif; letter-spacing:-.035em; opacity:0; visibility:hidden; transform:translateY(1rem); transition:opacity .18s,visibility .18s,transform .18s } .frases li.activo { opacity:1; visibility:visible; transform:none; transition:opacity .4s .12s,visibility 0s,transform .6s .12s var(--salida) }
+.horas { position:absolute; right:var(--lado); top:max(9.5rem,20svh); z-index:3; display:grid; justify-items:end; color:var(--letra,var(--tinta)); opacity:0; visibility:hidden; transition:opacity .3s,visibility .3s } .abierta .horas { opacity:1; visibility:visible }
+.horas button { min-height:2.75rem; padding:0 .25rem; border:0; background:none; display:flex; align-items:center; gap:.7rem; font-weight:650; font-variant-numeric:tabular-nums } /* telar-ignora anima-maquetacion: raya de 5 px, cambia una vez por paso */
+.horas button::after { content:""; width:.8rem; height:.3rem; border-radius:1rem; background:currentColor; opacity:.55; transition:width .35s var(--salida),opacity .2s } .horas [aria-current]::after { width:2.4rem; opacity:1 } .horas button:not([aria-current]) span { opacity:0; transition:opacity .15s } .horas button:is(:hover,:focus-visible) span { opacity:1 }
+
+/* ---------- Soltar archivos ---------- */
+.soltar { background:var(--noche); color:#fff; --tenue:#a9a6de; min-height:100svh; padding:0 var(--lado) 7.5rem; display:grid; grid-template-rows:auto 1fr auto; justify-items:center; gap:clamp(1.5rem,5svh,3rem); overflow:hidden }
+.soltar .estado:first-child { text-align:center } .soltar .isla { --isla:#fff; color:var(--tinta); z-index:1; width:19rem; height:4.5rem } .soltar .isla small { color:var(--suave) } .soltar .isla button { background:var(--pared); color:var(--tinta) } .soltar .isla button:hover { background:#d3dbff } .soltar .estado.recibe { padding:2.6rem 5rem; font:750 1.6rem "Funnel Display",sans-serif } .soltar .isla.encima { --isla:var(--sol) }
+.soltar header { text-align:center; align-self:center; display:grid; gap:1rem; justify-items:center }
+.fichas { display:flex; justify-content:center; gap:clamp(.75rem,3vw,2.5rem) } .ficha { width:clamp(6.2rem,15vw,11rem); padding:.6rem .6rem .8rem; border:0; border-radius:1.3rem; background:#fff; color:var(--tinta); font-weight:650; font-size:clamp(.9375rem,1.3vw,1.0625rem); line-height:1.25; text-align:center; touch-action:none; cursor:grab; position:relative; rotate:var(--g); transform:translate(var(--dx,0),var(--dy,0)) scale(var(--s,1)); transition:transform .7s var(--resorte),opacity .2s,box-shadow .2s; box-shadow:0 1rem 2rem -.8rem rgb(0 0 0/.5) }
+.ficha .dibujo { height:clamp(5rem,11vw,8.5rem); border-radius:.85rem; font-size:1.5rem } .ficha:hover { box-shadow:0 1.6rem 2.6rem -.8rem rgb(0 0 0/.65) } .ficha.lleva { cursor:grabbing; z-index:5; transition:none } .ficha.dentro { opacity:0; visibility:hidden; transition:transform .28s ease-in,opacity .18s .12s,visibility 0s .3s }
+
+/* ---------- Armar la isla ---------- */
+.armar { background:var(--coral); --suave:#5c1c22; padding:0 var(--lado) clamp(4rem,12svh,8rem); display:grid; justify-items:center; gap:clamp(2rem,6svh,4rem) }
+.armar .isla { width:30rem; height:9rem } .modulos { display:flex; flex-wrap:wrap; justify-content:center; gap:.75rem; padding:1.4rem; max-width:min(calc(100vw - 2.5rem),56rem) } .modulo { width:10.4rem; min-height:6.4rem; padding:.9rem 1rem; border-radius:1.1rem; background:#23203a; display:grid; align-content:space-between; font-size:1rem; line-height:1.2 } .modulo[hidden] { display:none } .modulo b { font:700 1.65rem/1.05 "Funnel Display",sans-serif; letter-spacing:-.03em; font-variant-numeric:tabular-nums } .modulo small { color:#c1bee0; font-size:.9375rem }
+.pildora { position:relative; display:inline-grid; grid-auto-flow:column; grid-auto-columns:1fr; padding:.35rem; border-radius:99px; background:var(--riel,#ffb39d) } .pildora::before { content:""; position:absolute; top:.35rem; bottom:.35rem; left:.35rem; width:calc((100% - .7rem)/var(--n,3)); border-radius:99px; background:var(--ficha,var(--tinta)); transform:translateX(calc(var(--i,0)*100%)); transition:transform .5s var(--resorte) }
+.pildora button { position:relative; min-height:3rem; padding:0 1.5rem; border:0; background:none; border-radius:99px; font-weight:650; white-space:nowrap; transition:color .2s } .pildora [aria-pressed=true] { color:#fff; background:var(--ficha,var(--tinta)); transition:color .2s,background 0s .5s }
+.piezas { display:flex; flex-wrap:wrap; justify-content:center; gap:.6rem } .piezas button { min-height:2.9rem; padding:0 1.15rem 0 .95rem; border-radius:99px; border:2px solid var(--tinta); background:none; font-weight:650; display:inline-flex; align-items:center; gap:.55rem; transition:background .15s,color .15s } .piezas button::before { content:"+"; font-size:1.35rem; line-height:1; transition:rotate .3s var(--salida) } .piezas [aria-pressed=true] { background:var(--tinta); color:#fff } .piezas [aria-pressed=true]::before { rotate:45deg }
+.armar header { text-align:center } 
+
+/* ---------- Compra y preguntas ---------- */
+.compra { padding:clamp(4rem,14svh,9rem) var(--lado); display:grid; grid-template-columns:minmax(0,7fr) minmax(0,5fr); gap:clamp(2.5rem,6vw,6rem); align-items:end } .cuenta { display:grid; gap:1.6rem; justify-items:start } .cuenta .pildora { --riel:#dbe1ff } .precio { font:800 clamp(6rem,17vw,16rem)/.8 "Funnel Display",sans-serif; letter-spacing:-.06em; display:flex; font-variant-numeric:tabular-nums } .precio sup { font-size:.24em; line-height:1; align-self:flex-start; letter-spacing:-.02em; margin-right:.25em; font-weight:700 }
+.rueda { display:inline-block; vertical-align:top; height:.86em; clip-path:inset(0 -.1em); line-height:.86 } .rueda i { display:block; font-style:normal; transform:translateY(calc(var(--d)*-10%)); transition:transform .8s var(--salida) } .rueda i span { display:block; height:.86em }
+.incluye { list-style:none; padding:0; display:grid } .incluye li { padding:.9rem 0; border-top:2px solid #93a4f2; font-weight:600; font-size:1.1875rem }
+.preguntas { background:#fff; padding:clamp(4rem,12svh,8rem) var(--lado); display:grid; grid-template-columns:minmax(0,4fr) minmax(0,7fr); gap:2.5rem clamp(2rem,6vw,6rem); align-items:start; interpolate-size:allow-keywords } .preguntas h2 { font-size:clamp(2.2rem,4vw,4rem) }
+details { border-bottom:2px solid #dfe3f7 } summary { list-style:none; cursor:pointer; padding:1.25rem 0; display:flex; justify-content:space-between; gap:1.5rem; font-weight:650; font-size:1.3125rem; line-height:1.3 } summary::-webkit-details-marker { display:none } summary::after { content:"+"; font-size:1.8rem; line-height:1; font-weight:500; transition:rotate .35s var(--salida) } [open]>summary::after { rotate:45deg } details p { padding:0 3rem 1.5rem 0; max-width:60ch; color:var(--suave) }
+/* telar-ignora anima-maquetacion: desplegar una respuesta empuja lo de abajo a propósito */
+details::details-content { height:0; overflow:clip; transition:height .35s var(--salida),content-visibility .35s allow-discrete } details[open]::details-content { height:auto }
+
+/* ---------- Barra acoplada ---------- */
+.muelle { position:fixed; left:50%; bottom:max(1rem,env(safe-area-inset-bottom)); translate:-50% 0; z-index:20; display:flex; align-items:center; gap:1.25rem; padding:.45rem .45rem .45rem 1.4rem; border-radius:99px; background:rgb(255 255 255/.94); box-shadow:0 .8rem 2.4rem rgb(10 8 40/.3); font-weight:600; white-space:nowrap; transition:transform .55s var(--resorte),visibility .2s,opacity .2s } .muelle:not(.asoma) { transform:translateY(150%); visibility:hidden; opacity:0 } .muelle .boton { min-height:2.9rem; padding:.3rem 1.3rem }
+
+@media (max-width:820px) {
+  .portada { height:58svh } .titulo { grid-template-columns:minmax(0,1fr); align-self:start; padding-top:2svh; gap:1rem } .titulo p { font-size:1.0625rem; line-height:1.4 } .pantalla { inset:var(--y,60svh) var(--x,1.25rem) 0 } .marca a { display:none }
+  .horas { display:none } .frases { top:max(12rem,26svh) } .estado { padding:.95rem 1.05rem 1.1rem } .fila { gap:.8rem }
+  .soltar .estado.recibe { padding:2.2rem 3rem } .modulos { gap:.5rem; padding:1rem } .modulo { width:calc((100vw - 5rem)/2); min-height:5.6rem } .pildora button { padding:0 clamp(.7rem,3.4vw,1.05rem) } .astro { margin-top:30svh } .muelle { gap:.8rem; padding-left:1.15rem; font-size:1rem } .compra,.preguntas { grid-template-columns:minmax(0,1fr) } details p { padding-right:0 }
+}
+@media (max-width:820px) and (max-height:700px) { h1 { font-size:2.4rem } .titulo p { font-size:1rem } .titulo div { gap:.7rem } .titulo .boton { min-height:2.9rem } }
+/* Sin movimiento: la pantalla queda quieta, las frases se leen en lista y las horas siguen siendo botones. */
+@media (prefers-reduced-motion:reduce) {
+  *,*::before,*::after { transition-duration:.01s!important; transition-delay:0s!important; animation:none!important }
+  .tramo { height:auto } .fijo { position:relative; height:auto; overflow:visible; padding-bottom:4rem } .portada { position:relative; inset:auto; height:auto; margin:0 var(--lado); padding-bottom:2rem } .pantalla { position:relative; inset:auto; height:70svh; margin:0 var(--lado); border-radius:2rem; border-bottom:var(--marco,.8rem) solid var(--isla) }
+  .horas { display:flex; position:static; translate:none; opacity:1; visibility:visible; flex-wrap:wrap; gap:.25rem 1rem; margin:1rem var(--lado); color:var(--tinta) } .horas button:not([aria-current]) span { opacity:1 }
+  .frases { position:static; display:grid; gap:1.5rem; margin:1rem var(--lado) 0; color:var(--tinta); --tenue:var(--suave) } .frases li { position:static; opacity:1; visibility:visible; transform:none; font-size:1.75rem; width:auto }
+}
+</style>
+</head>
+<body>
+<main>
+<div class="tramo" id="tramo">
+  <div class="fijo">
+    <header class="portada" id="portada">
+      <p class="marca" style="max-width:none"><b>Ceja</b><a href="#comprar">Comprar Ceja</a></p>
+      <div class="titulo"><h1>Tu día, en el borde de la pantalla</h1><div><p>Un panel que asoma arriba cuando hace falta y se achica cuando no. Avisa, cuenta, guarda y suena sin cambiar de ventana.</p><a class="boton" href="#comprar">Comprar Ceja</a></div></div>
+    </header>
+    <div class="pantalla" id="pantalla">
+      <div class="astro" aria-hidden="true"></div>
+      <div class="cerro" aria-hidden="true"><canvas id="claro" aria-hidden="true"></canvas><canvas id="oscuro" aria-hidden="true"></canvas></div>
+      <div class="isla" id="isla"><div class="recorte">
+        <div class="estado fino activo"><b>6:40</b> &nbsp;Buenos días</div>
+        <div class="estado"><div class="fila"><span class="icono" style="color:#8ee0b0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-9M12 12c0-4 3-7 8-7 0 5-3 8-8 7zM12 15c0-3-2.500-5-7-5 0 4 3 6 7 5z"/></svg></span><div><b>Agua para las plantas</b><small>Cada tres días</small></div><button type="button" class="fuerte" data-hecho>Hecho</button></div></div>
+        <div class="estado"><div class="fila"><span class="icono" style="color:var(--pared)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="12" height="12" rx="3"/><path d="M15 11l6-3v8l-6-3"/></svg></span><div><b>Presupuesto con Nadia</b><small>Empieza en 5 minutos</small></div><button type="button" data-aplazar>Llego tarde</button></div></div>
+        <div class="estado"><div class="fila" style="gap:1.4rem"><svg class="aro" id="aro" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="15.915"/><circle cx="20" cy="20" r="15.915" pathLength="100"/></svg><div><small>Arroz</small><span class="reloj" id="reloj">11:48</span></div><button type="button" id="minuto">+1 min</button></div></div>
+        <div class="estado"><b>3 archivos guardados</b><div class="hojas"><div class="hoja"><div class="dibujo" style="--c:var(--sol)">JPG</div>azotea.jpg</div><div class="hoja"><div class="dibujo" style="--c:var(--pared)">PDF</div>recibo luz.pdf</div><div class="hoja"><div class="dibujo" style="--c:#ffb39d">M4A</div>nota de voz</div></div></div>
+        <div class="estado"><div class="fila"><span class="barras" id="barras" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><div style="min-width:9rem"><b>Marea baja</b><small>Los de la Azotea</small></div><button type="button" id="tocar" aria-pressed="true">Pausar</button></div><div class="linea"><i></i></div></div>
+        <div class="estado fino"><b>23:50</b> &nbsp;Nada pendiente</div>
+      </div></div>
+    </div>
+    <nav class="horas" id="horas" aria-label="Horas del día"></nav>
+    <ol class="frases" id="frases">
+      <li data-hora="8:00">Recuerda lo chico. <span>Lo tocas una vez y desaparece.</span></li>
+      <li data-hora="10:25">Te avisa antes. <span>Con tiempo para llegar o para decir que no llegas.</span></li>
+      <li data-hora="13:10">Cuida el arroz. <span>La cuenta sigue a la vista mientras trabajas.</span></li>
+      <li data-hora="17:45">Guarda lo suelto. <span>Lo dejas arriba y lo recoges en otra ventana.</span></li>
+      <li data-hora="21:30">Pone música. <span>Sin buscar en qué pestaña estaba.</span></li>
+      <li data-hora="23:50">Y se achica. <span>Cuando no pasa nada, casi no se ve.</span></li>
+    </ol>
+  </div>
+</div>
+
+<section class="soltar" id="soltar">
+  <div class="isla" id="bandeja"><div class="recorte">
+    <div class="estado activo"><b>Nada guardado</b><small>Arrastra algo hasta aquí</small></div>
+    <div class="estado recibe">Suéltalo</div>
+    <div class="estado"><div class="fila" style="gap:2rem"><div><b id="cuantos">1 archivo guardado</b></div><button type="button" id="sacar">Sacar todo</button></div><div class="hojas" id="hojas"></div></div>
+  </div></div>
+  <header><h2>Suéltalo arriba. <span>Recógelo después.</span></h2><p>Arrastra un archivo hasta el borde, o tócalo y sube solo.</p></header>
+  <div class="fichas" id="fichas">
+    <button class="ficha" type="button" style="--g:-5deg" data-n="azotea.jpg" data-t="JPG" data-c="var(--sol)"><div class="dibujo" style="--c:var(--sol)">JPG</div>azotea.jpg</button>
+    <button class="ficha" type="button" style="--g:2deg" data-n="recibo luz.pdf" data-t="PDF" data-c="var(--pared)"><div class="dibujo" style="--c:var(--pared)">PDF</div>recibo luz.pdf</button>
+    <button class="ficha" type="button" style="--g:6deg" data-n="nota de voz" data-t="M4A" data-c="#ffb39d"><div class="dibujo" style="--c:#ffb39d">M4A</div>nota de voz</button>
+  </div>
+</section>
+
+<section class="armar" id="armar">
+  <div class="isla" id="propia"><div class="recorte"><div class="modulos" id="modulos">
+    <div class="modulo" data-m="reunion"><small>Sigue</small><b>10:30 Nadia</b></div>
+    <div class="modulo" data-m="cuenta"><small>Cuenta</small><b>24:10</b></div>
+    <div class="modulo" data-m="musica"><small>Suena</small><b>Marea baja</b></div>
+    <div class="modulo" data-m="clima"><small>Afuera</small><b>19°, garúa</b></div>
+    <div class="modulo" data-m="bateria"><small>Batería</small><b>82 %</b></div>
+    <div class="modulo" data-m="nota"><small>Nota</small><b>Llamar a Rosa</b></div>
+  </div></div></div>
+  <header><h2>Cada quien arquea la suya. <span>Quita lo que no uses.</span></h2></header>
+  <div class="pildora" id="ambientes" role="group" aria-label="Combinaciones listas"><button type="button" aria-pressed="true" data-trae="reunion,cuenta,bateria">Oficina</button><button type="button" aria-pressed="false" data-trae="cuenta,musica,nota,clima">Estudio</button><button type="button" aria-pressed="false" data-trae="musica,clima">Casa</button></div>
+  <div class="piezas" id="piezas" role="group" aria-label="Piezas del panel"></div>
+</section>
+
+<section class="compra" id="comprar">
+  <div class="cuenta"><h2>Se paga una vez</h2>
+    <div class="pildora" id="equipos" role="group" aria-label="Cuántas computadoras"><button type="button" aria-pressed="true" data-v="39">1 equipo</button><button type="button" aria-pressed="false" data-v="89">3 equipos</button><button type="button" aria-pressed="false" data-v="249">10 equipos</button></div>
+    <div class="precio" id="precio"><sup>S/</sup><span id="cifra">39</span></div>
+    <a class="boton" id="pagar" href="mailto:hola@ceja.example?subject=Quiero%20Ceja%20para%201%20equipo">Comprar Ceja para 1 equipo</a></div>
+  <ul class="incluye"><li>Todas las piezas del panel</li><li>Actualizaciones de la versión 1 incluidas</li><li>Tus archivos se quedan en tu computadora</li><li>Funciona en Windows y Mac</li></ul>
+</section>
+
+<section class="preguntas">
+  <h2>Antes de comprar</h2>
+  <div>
+    <details open><summary>¿Tapa algo de lo que tengo abierto?</summary><p>Achicada mide lo mismo que una pestaña del navegador. Se agranda solo cuando la tocas o cuando algo necesita tu atención.</p></details>
+    <details><summary>¿Y si tengo dos pantallas?</summary><p>Aparece en la que estés usando. También puedes fijarla en una sola.</p></details>
+    <details><summary>¿Puedo pasarla a otra computadora?</summary><p>Sí. La quitas de una desde los ajustes y queda libre para la otra.</p></details>
+    <details><summary>¿Qué pasa con los archivos que guardo arriba?</summary><p>Siguen donde estaban. Ceja solo recuerda dónde encontrarlos hasta que los sacas.</p></details>
+  </div>
+</section>
+</main>
+<div class="muelle" id="muelle"><span>S/ 39, una sola vez</span><a class="boton" href="#comprar">Comprar Ceja</a></div>
+
+<script>
+const $ = (id) => document.getElementById(id), limitar = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const quieto = matchMedia('(prefers-reduced-motion: reduce)');
+
+/* isla:inicio — El ancho y el alto van detrás del estado activo. Medir una vez, escribir una vez; el resorte es del CSS. */
+function crearIsla(caja) {
+  const estados = [...caja.querySelectorAll('.estado')]; let i = estados.findIndex((e) => e.classList.contains('activo'));
+  const ajustar = () => { const e = estados[i], w = e.offsetWidth, h = e.offsetHeight; caja.style.width = `${w}px`; caja.style.height = `${h}px`; };
+  new ResizeObserver(ajustar).observe(estados[i]); document.fonts.ready.then(ajustar); addEventListener('resize', ajustar, { passive: true });
+  estados.forEach((e, k) => { e.inert = k !== i; });
+  return { ajustar, get actual() { return i; }, ir(n) { if (n === i) return; estados[i].classList.remove('activo'); estados[i].inert = true; i = n; estados[i].classList.add('activo'); estados[i].inert = false; ajustar(); } };
+}
+/* isla:fin */
+
+/* ---------- Cerro de casas: se dibuja una vez de día y una de noche; después solo cambia la opacidad ---------- */
+function dibujarCerro() {
+  let s = 11; const azar = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  const W = 1600, H = 900, k = Math.min(2, devicePixelRatio || 1) * (innerWidth < 820 ? .75 : 1);
+  const [dia, noche] = ['claro', 'oscuro'].map((id) => { const c = $(id); c.width = W * k; c.height = H * k; const x = c.getContext('2d'); x.scale(k, k); return x; });
+  const par = (d, n, f) => { dia.fillStyle = d; f(dia); noche.fillStyle = n; f(noche); };
+  const loma = (base, alto, fase, d, n) => par(d, n, (x) => { x.beginPath(); x.moveTo(0, H); for (let u = 0; u <= W; u += 8) x.lineTo(u, perfil(base, alto, fase, u)); x.lineTo(W, H); x.fill(); });
+  const perfil = (b, a, f, u) => b - a * (.5 + .5 * Math.sin(u / 330 + f)) - a * .35 * Math.sin(u / 137 + f * 2);
+  for (let i = 0; i < 130; i++) { noche.fillStyle = `rgb(255 255 255/${.3 + azar() * .6})`; const r = .6 + azar() * 1.2; noche.beginPath(); noche.arc(azar() * W, azar() * 480, r, 0, 7); noche.fill(); }
+  loma(560, 90, 1.2, '#8f9be8', '#262163'); loma(640, 120, 3.1, '#7480d6', '#1e1a55');
+  const paleta = [['#ff7350', '#5c2f5e'], ['#ffd257', '#66507a'], ['#3fb8a5', '#23466e'], ['#f7f3ff', '#5a5590'], ['#ff9ab0', '#5f3f77'], ['#4b7bec', '#2a3a86'], ['#ffb39d', '#5e4274'], ['#e2512f', '#4b2553']];
+  const casa = (x0, y0, w, h) => {
+    const [d, n] = paleta[Math.floor(azar() * paleta.length)], r = (x, y, a, b, c1, c2) => par(c1, c2, (g) => g.fillRect(x, y, a, b));
+    r(x0, y0 - h, w, h + 30, d, n); r(x0 + w * .72, y0 - h, w * .28, h + 30, 'rgb(20 18 58/.2)', 'rgb(5 4 24/.4)'); r(x0 - 1, y0 - h, w + 2, 2.5, 'rgb(255 255 255/.55)', 'rgb(255 255 255/.12)');
+    const v = h * .3, cols = w > 34 ? 2 : 1, pisos = h > 40 ? 2 : 1;
+    for (let p = 0; p < pisos; p++) for (let c = 0; c < cols; c++) { const luz = azar() < .62; r(x0 + w * (.13 + c * .32), y0 - h + h * (.24 + p * .4), w * .19, Math.min(v, 13), '#2b2966', luz ? '#ffd257' : '#15123f'); }
+    if (azar() < .3) { r(x0 + w * .55, y0 - h - 9, 9, 9, '#2b2966', '#15123f'); }
+    if (azar() < .22) { r(x0 + w * .2, y0 - h - 16, 1.6, 16, '#2b2966', '#0d0b2c'); r(x0 + w * .2 - 5, y0 - h - 13, 11, 1.6, '#2b2966', '#0d0b2c'); }
+    if (azar() < .16) ['#fff', '#ff7350', '#ffd257'].forEach((c, i) => r(x0 + 4 + i * 8, y0 - h - 7, 6, 7, c, '#3a3673'));
+  };
+  loma(700, 210, 5.2, '#e79a7f', '#2a1f55');
+  for (let f = 0; f < 11; f++) { const e = .55 + f * .1; for (let u = -20 + azar() * 20; u < W;) { const w = (24 + azar() * 26) * e, h = (24 + azar() * 28) * e; casa(u, perfil(700, 210, 5.2, u) + 20 + f * 34, w, h); u += w + (azar() < .12 ? 14 * e : 1); } }
+}
+
+/* ---------- El día ---------- */
+const isla = crearIsla($('isla')), frases = [...$('frases').children], HORAS = ['6:40', ...frases.map((f) => f.dataset.hora)];
+//           cielo arriba, abajo, noche, astro x, y, luz
+const DIA = [['#8ea6ff', '#ffc2a1', 0, 80, 40, '#fff2c4'], ['#86c0ff', '#ffe3c9', 0, 74, 27, '#fff2c4'], ['#6fbcff', '#d9f0ff', 0, 66, 17, '#fff7d6'], ['#5bb0ff', '#c9ebff', 0, 55, 13, '#fffbe6'], ['#a99cff', '#ffb066', .3, 66, 40, '#ffe08a'], ['#14123a', '#4a3c9e', 1, 77, 26, '#f4f1ff'], ['#0b0a26', '#292263', 1, 66, 16, '#f4f1ff']]
+  .map((d) => d.map((v) => (typeof v === 'string' ? [1, 3, 5].map((i) => parseInt(v.slice(i, i + 2), 16)) : v)));
+const mezcla = (a, b, t) => (Array.isArray(a) ? `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(' ')})` : a + (b - a) * t);
+const raiz = $('pantalla'), fijo = raiz.parentElement, tramo = $('tramo'), portada = $('portada'); let paso = -1;
+function pintar(v) {
+  const i = Math.min(DIA.length - 2, Math.floor(v)), t = v - i, m = DIA[i].map((a, k) => mezcla(a, DIA[i + 1][k], t)), e = raiz.style;
+  e.setProperty('--c1', m[0]); e.setProperty('--c2', m[1]); e.setProperty('--osc', m[2].toFixed(3)); e.setProperty('--ax', `${m[3].toFixed(2)}vw`); e.setProperty('--ay', `${m[4].toFixed(2)}svh`); e.setProperty('--luz', m[5]);
+}
+function ponerPaso(n) {
+  if (n === paso) return; paso = n; isla.ir(n);
+  frases.forEach((f, k) => f.classList.toggle('activo', k === n - 1));
+  [...$('horas').children].forEach((b, k) => (k === n ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')));
+  fijo.style.setProperty('--letra', n > 4 ? '#fff' : 'var(--tinta)');
+  $('barras').style.setProperty('--suena', n === 5 && suena ? 'running' : 'paused');
+}
+// Cada hora queda quieta más de la mitad de su tramo: el cielo se mueve solo entre una y otra.
+const suave = (x) => x * x * (3 - 2 * x), escalon = (v) => { const i = Math.floor(v); return i + suave(limitar((v - i - .45) / .55)); };
+let pedido = 0;
+function avanzar() {
+  pedido = 0; if (quieto.matches) return;
+  const caja = tramo.getBoundingClientRect(), n = HORAS.length - 1, v = limitar(-caja.top / (caja.height - innerHeight)) * (n + .35);
+  const a = suave(limitar(v / .7)), chica = innerWidth <= 820, m = (1 - a);
+  raiz.style.setProperty('--y', `${(chica ? 60 : 52) * m}svh`); raiz.style.setProperty('--x', chica ? `${1.25 * m}rem` : `calc(var(--lado)*${m.toFixed(4)})`); raiz.style.setProperty('--marco', `${(.8 * m).toFixed(3)}rem`); raiz.style.setProperty('--r', `${(2.5 * m).toFixed(3)}rem`);
+  portada.style.transform = `translateY(${-a * 58}svh)`; portada.inert = a > .6; fijo.classList.toggle('abierta', a > .95);
+  const e = Math.min(n, escalon(v)); pintar(e); ponerPaso(Math.min(n, Math.round(e)));
+}
+addEventListener('scroll', () => { pedido ||= requestAnimationFrame(avanzar); }, { passive: true }); addEventListener('resize', avanzar, { passive: true });
+HORAS.forEach((h, i) => { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = `<span>${h}</span>`; b.setAttribute('aria-label', `Ir a las ${h}`); b.onclick = () => { if (quieto.matches) { pintar(i); ponerPaso(i); } else scrollTo({ top: tramo.offsetTop + (i ? (i + .2) / (HORAS.length - .65) : 0) * (tramo.offsetHeight - innerHeight), behavior: 'smooth' }); }; $('horas').append(b); });
+
+// Botones dentro de la isla
+let falta = 708, suena = true;
+document.querySelector('[data-hecho]').onclick = (e) => { const b = e.currentTarget, listo = b.textContent === 'Hecho'; b.textContent = listo ? 'Deshacer' : 'Hecho'; b.classList.toggle('fuerte', !listo); b.closest('.fila').querySelector('small').textContent = listo ? 'Vuelve en tres días' : 'Cada tres días'; isla.ajustar(); };
+document.querySelector('[data-aplazar]').onclick = (e) => { e.currentTarget.textContent = 'Avisada'; e.currentTarget.disabled = true; isla.ajustar(); };
+const contar = () => { $('reloj').textContent = `${Math.floor(falta / 60)}:${String(falta % 60).padStart(2, '0')}`; $('aro').style.setProperty('--falta', 100 - falta / 12); };
+$('minuto').onclick = () => { falta = Math.min(1200, falta + 60); contar(); }; contar(); setInterval(() => { if (paso === 3 && falta > 0 && !document.hidden) { falta--; contar(); } }, 1000);
+$('tocar').onclick = (e) => { suena = !suena; e.currentTarget.textContent = suena ? 'Pausar' : 'Seguir'; e.currentTarget.setAttribute('aria-pressed', suena); $('barras').style.setProperty('--suena', suena ? 'running' : 'paused'); isla.ajustar(); };
+
+/* ---------- Arrastrar: la ficha sigue al dedo, la bandeja se abre al acercarse y el resorte la devuelve ---------- */
+const bandeja = crearIsla($('bandeja')), fichas = [...$('fichas').children], dentro = () => fichas.filter((f) => f.classList.contains('dentro'));
+const contarBandeja = () => { const d = dentro(); $('cuantos').textContent = d.length === 1 ? '1 archivo guardado' : `${d.length} archivos guardados`; $('hojas').innerHTML = d.map((f) => `<div class="hoja"><div class="dibujo" style="--c:${f.dataset.c}">${f.dataset.t}</div>${f.dataset.n}</div>`).join(''); bandeja.ir(d.length ? 2 : 0); bandeja.ajustar(); };
+const guardar = (f) => { const a = f.getBoundingClientRect(), b = $('bandeja').getBoundingClientRect(), x = parseFloat(f.style.getPropertyValue('--dx')) || 0, y = parseFloat(f.style.getPropertyValue('--dy')) || 0; f.style.setProperty('--dx', `${x + b.left + b.width / 2 - a.left - a.width / 2}px`); f.style.setProperty('--dy', `${y + b.top + b.height / 2 - a.top - a.height / 2}px`); f.style.setProperty('--s', .2); f.classList.add('dentro'); contarBandeja(); };
+const soltar = (f) => { for (const p of ['--dx', '--dy', '--s']) f.style.removeProperty(p); };
+fichas.forEach((f) => {
+  let de = null, movio = false;
+  const encima = (e) => { const b = $('bandeja').getBoundingClientRect(); return e.clientY < b.bottom + 70 && e.clientX > b.left - 90 && e.clientX < b.right + 90; };
+  f.addEventListener('pointerdown', (e) => { if (e.button) return; de = [e.clientX, e.clientY]; movio = false; f.setPointerCapture(e.pointerId); });
+  f.addEventListener('pointermove', (e) => { if (!de) return; const x = e.clientX - de[0], y = e.clientY - de[1]; if (!movio && Math.hypot(x, y) < 6) return; if (!movio) { movio = true; f.classList.add('lleva'); bandeja.ir(1); } f.style.setProperty('--dx', `${x}px`); f.style.setProperty('--dy', `${y}px`); f.style.setProperty('--s', 1.05); $('bandeja').classList.toggle('encima', encima(e)); });
+  const fin = (e) => { if (!de) return; de = null; f.classList.remove('lleva'); $('bandeja').classList.remove('encima'); if (!movio) return; if (e.type === 'pointerup' && encima(e)) guardar(f); else { soltar(f); contarBandeja(); } };
+  f.addEventListener('pointerup', fin); f.addEventListener('pointercancel', fin);
+  f.addEventListener('click', () => { if (!movio) { guardar(f); $('sacar').focus({ preventScroll: true }); } movio = false; });
+});
+$('sacar').onclick = () => { dentro().forEach((f) => { f.classList.remove('dentro'); soltar(f); }); contarBandeja(); fichas[0].focus({ preventScroll: true }); };
+
+/* ---------- Píldora y piezas ---------- */
+const pildora = (caja, alElegir) => { const bs = [...caja.querySelectorAll('button')]; caja.style.setProperty('--n', bs.length); const marcar = (b) => { bs.forEach((o) => o.setAttribute('aria-pressed', o === b)); caja.style.setProperty('--i', bs.indexOf(b)); caja.classList.toggle('ninguna', !b); }; bs.forEach((b) => { b.onclick = () => { marcar(b); alElegir(b); }; }); };
+const modulos = [...$('modulos').children], propia = $('propia'), NOMBRES = { reunion: 'Reuniones', cuenta: 'Cuenta atrás', musica: 'Música', clima: 'Clima', bateria: 'Batería', nota: 'Notas' };
+const medirPropia = () => { const m = $('modulos'); m.style.width = 'max-content'; propia.style.width = `${m.offsetWidth}px`; propia.style.height = `${m.offsetHeight}px`; };
+function traer(lista) {
+  const antes = new Map(modulos.filter((m) => !m.hidden).map((m) => [m, m.getBoundingClientRect()]));
+  modulos.forEach((m) => { m.hidden = !lista.includes(m.dataset.m); }); [...$('piezas').children].forEach((b) => b.setAttribute('aria-pressed', lista.includes(b.dataset.m)));
+  medirPropia(); if (quieto.matches) return;
+  const caja = $('modulos').getBoundingClientRect(), centro = $('armar').getBoundingClientRect(), dx = centro.left + centro.width / 2 - caja.width / 2 - caja.left;
+  modulos.forEach((m) => { if (m.hidden) return; const a = antes.get(m), d = m.getBoundingClientRect(); m.animate(a ? [{ transform: `translate(${a.left - d.left - dx}px,${a.top - d.top}px)` }, { transform: 'none' }] : [{ opacity: 0, transform: 'scale(.8)' }, { opacity: 1, transform: 'none' }], { duration: a ? 520 : 320, delay: a ? 0 : 110, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' }); });
+}
+modulos.forEach((m) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.m = m.dataset.m; b.textContent = NOMBRES[m.dataset.m]; b.onclick = () => { const l = modulos.filter((o) => !o.hidden).map((o) => o.dataset.m), i = l.indexOf(b.dataset.m); if (i < 0) l.push(b.dataset.m); else if (l.length > 1) l.splice(i, 1); traer(l); }; $('piezas').append(b); });
+pildora($('ambientes'), (b) => traer(b.dataset.trae.split(','))); traer(['reunion', 'cuenta', 'bateria']); document.fonts.ready.then(medirPropia); addEventListener('resize', medirPropia, { passive: true });
+
+/* ---------- Precio que rueda ---------- */
+const cifra = $('cifra'), rueda = () => { const s = document.createElement('span'); s.className = 'rueda'; s.innerHTML = `<i style="--d:0">${[...'0123456789'].map((d) => `<span>${d}</span>`).join('')}</i>`; return s; };
+const precio = (v) => { const t = String(v); cifra.setAttribute('role', 'text'); cifra.setAttribute('aria-label', t); if (cifra.children.length !== t.length) { cifra.textContent = ''; [...t].forEach(() => { const r = rueda(); r.setAttribute('aria-hidden', 'true'); cifra.append(r); }); cifra.offsetWidth; } [...cifra.children].forEach((r, i) => r.firstChild.style.setProperty('--d', t[i])); };
+precio(39); pildora($('equipos'), (b) => { precio(b.dataset.v); $('pagar').textContent = `Comprar Ceja para ${b.textContent}`; $('pagar').href = `mailto:hola@ceja.example?subject=${encodeURIComponent(`Quiero Ceja para ${b.textContent}`)}`; });
+
+/* ---------- Barra acoplada: asoma al pasar la portada y se va cuando la compra ya está a la vista ---------- */
+let pasada = false; const tapan = new Set(); const muelle = $('muelle'), asomar = () => { const si = pasada && !tapan.size; muelle.classList.toggle('asoma', si); muelle.inert = !si; };
+// También se retira donde taparía controles: las piezas del panel.
+const ojo = new IntersectionObserver((es) => { es.forEach((e) => { if (e.isIntersecting || (e.target.id === 'comprar' && e.boundingClientRect.top < 0)) tapan.add(e.target); else tapan.delete(e.target); }); asomar(); }, { rootMargin: '0px 0px -25% 0px' }); ojo.observe($('comprar')); ojo.observe($('armar'));
+addEventListener('scroll', () => { const p = scrollY > innerHeight * .9; if (p !== pasada) { pasada = p; asomar(); } }, { passive: true }); asomar();
+
+dibujarCerro(); pintar(quieto.matches ? 3 : 0); ponerPaso(quieto.matches ? 3 : 0); avanzar();
+</script>
+</body>
+</html>

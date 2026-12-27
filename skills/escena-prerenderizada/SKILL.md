@@ -93,6 +93,8 @@ python3 "${CLAUDE_PLUGIN_ROOT}/skills/escena-prerenderizada/scripts/empacar.py" 
 
 Meta: 45 KB por cuadro en horizontal (1600 × 900) y 30 en vertical (630 × 1120). Si se pasa, bajar la calidad antes que la cantidad. No agregar grano en el render, porque multiplica el peso: va en CSS, y además disimula las franjas de los degradados oscuros.
 
+**Grabado de un solo color:** `scripts/grabar.py` convierte un render o una foto propia en líneas blancas transparentes; el color lo pone el CSS. Sirve para fondos de pantalla y tarjetas de una página sobria. Rodar con luz lateral y fondo negro.
+
 ## 5. Montar la página
 
 Copiar la plantilla más cercana (`assets/taller-camaras.html`, `assets/pescado-sal.html` o `assets/teclado-piezas.html`; sus cuadros están en `assets/taller-camaras/`, `assets/pescado-sal/` y `assets/teclado-piezas/`) y cambiar negocio, textos, paleta y letra. En React o Next.js, copiar `assets/react/` y usar `<Pelicula>`. Todas usan `assets/pelicula.js`:
