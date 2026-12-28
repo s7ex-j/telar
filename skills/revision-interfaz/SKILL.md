@@ -43,7 +43,8 @@ Un navegador de pruebas no suele tener GPU: en páginas 3D mostrará la imagen f
 
 Si no se puede instalar, usar el navegador disponible y cubrir a mano:
 
-- 390 × 780, 768 × 1024, 1100 × 760 y 1440 × 900.
+- 360 × 740, 768 × 1024, 1100 × 760, 1366 × 680 y 1440 × 900.
+- Con todos los desplegables abiertos y cada selector en su opción más larga o más grande.
 - Arriba, a media página y al final. En scroll 3D, también en pleno viaje.
 - Con movimiento reducido activado.
 - Con el texto real más largo y al 200 % de zoom.

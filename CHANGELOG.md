@@ -1,5 +1,11 @@
 # Cambios
 
+## 0.8.1
+
+- **El revisor abre los desplegables y encuentra controles que se salen de su caja o quedan tapados.** Antes solo medía si la página entera se desbordaba. También mira dos tamaños más exigentes: celular de 360 px y laptop de 1366 × 680.
+- **App pulida:** selectores que caben en cualquier ancho, cuerdas que se reconocen como un quipu, vidrio sin manchas y pausa en la barra superior. La compra acoplada se retira cuando taparía algo.
+- **Isla viva:** el selector de equipos cabe en celulares de 360 px.
+
 ## 0.8.0
 
 - **App pulida, rehecha.** El fondo es una retícula de luces con cuerdas simuladas que ceden, se abomban y se balancean al mover el cursor, en toda la página. Los celulares de la portada cambian su color.

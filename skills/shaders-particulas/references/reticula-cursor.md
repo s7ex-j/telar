@@ -18,7 +18,7 @@ const fondo = crearMatriz(lienzo, {
   celda: 7, estrellas: 80,
   tono: () => [[20, 20, 170], [107, 114, 255], [255, 255, 255]],
   deriva: () => -scrollY * .55,          // las figuras se van con el scroll
-  cuerdas: (W, H) => [{ x: W * .05, largo: H * .6, r: 22, b: 1, nudos: [.3, .55] }],
+  cuerdas: (W, H) => [{ x: W * .05, y: 80, largo: H * .6, r: 10, b: 1, nudos: [.3, .55] }],
 });
 fondo.andar(true);
 ```
@@ -27,6 +27,7 @@ fondo.andar(true);
 
 ## Reglas
 
+- **Que la figura se reconozca quieta.** Silueta antes que textura: formas delgadas con remates gruesos y aire entre ellas. Si llena todo el ancho, se ve como bloques de puntos.
 - Elegir una figura del tema. Una retícula vacía que solo sigue al cursor no dice nada.
 - Dejar el centro libre: las figuras van a los lados y el titular no compite con ellas.
 - `position:fixed; z-index:-1; pointer-events:none`, y las secciones sin fondo propio para que se vea en toda la página.

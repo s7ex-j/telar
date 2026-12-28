@@ -21,8 +21,8 @@ const url = existsSync(destino) ? pathToFileURL(resolve(destino)).href : destino
 const salida = opcion('--salida', 'capturas'), alturas = opcion('--alturas', '0,50,100').split(',').map(Number);
 mkdirSync(salida, { recursive: true });
 const VISTAS = [
-  { n: 'celular', width: 390, height: 780, tactil: true }, { n: 'tableta', width: 768, height: 1024, tactil: true },
-  { n: 'intermedia', width: 1100, height: 760 }, { n: 'escritorio', width: 1440, height: 900 }, { n: 'sin-movimiento', width: 1440, height: 900, reducido: true },
+  { n: 'celular', width: 360, height: 740, tactil: true }, { n: 'tableta', width: 768, height: 1024, tactil: true },
+  { n: 'intermedia', width: 1100, height: 760 }, { n: 'laptop', width: 1366, height: 680 }, { n: 'escritorio', width: 1440, height: 900 }, { n: 'sin-movimiento', width: 1440, height: 900, reducido: true },
 ];
 
 /** Corre dentro de la página. */
@@ -82,8 +82,39 @@ function medir(tactil) {
     if (k < pide) h.push(`error: contraste ${k.toFixed(1)}:1 en ${quien(e)}; necesita ${pide}:1`);
   }
   for (const i of document.images) if (i.complete && !i.naturalWidth && i.src) h.push(`error: imagen rota ${i.src.split('/').pop()}`);
-  for (const e of document.querySelectorAll('h1,h2,h3,p,a,button')) if (visible(e) && e.scrollWidth > e.clientWidth + 2 && getComputedStyle(e).overflowX === 'hidden') h.push(`aviso: texto cortado en ${quien(e)}`);
+  for (const e of document.querySelectorAll('h1,h2,h3,p,a,button,span,b,strong,td')) if (visible(e) && e.scrollWidth > e.clientWidth + 2 && getComputedStyle(e).overflowX === 'hidden') h.push(`aviso: texto cortado en ${quien(e)}`);
   return h;
+}
+
+/** Controles que se salen de su caja o quedan debajo de otra cosa. Abre los desplegables, porque lo que falla suele estar dentro. */
+async function medirControles() {
+  const h = new Map(), y0 = scrollY, espera = (ms) => new Promise((r) => setTimeout(r, ms));
+  const quien = (e) => `<${e.tagName.toLowerCase()}${e.id ? `#${e.id}` : ''}> "${(e.getAttribute('aria-label') || e.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 40)}"`;
+  const plegados = [...document.querySelectorAll('details')].map((d) => [d, d.open, d.getAttribute('name')]);
+  for (const [d] of plegados) { d.removeAttribute('name'); d.open = true; } await espera(700);
+  const suelto = (e) => /absolute|fixed/.test(getComputedStyle(e).position);
+  const listos = [...document.querySelectorAll('a[href],button,input:not([type=hidden]),select,textarea,[role=button]')].filter((e) => e.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && !e.closest('[inert],[aria-hidden=true]') && getComputedStyle(e).display !== 'inline');
+  for (const e of listos) {
+    const r = e.getBoundingClientRect(); if (r.width < 2 || suelto(e)) continue;
+    for (let p = e.parentElement; p && p !== document.body; p = p.parentElement) {
+      const s = getComputedStyle(p); if (/auto|scroll/.test(s.overflowX)) break; // un carril se desborda a propósito
+      const c = p.getBoundingClientRect(), giro = Math.max(0, r.width - e.offsetWidth) / 2, sale = Math.max(r.right - c.right, c.left - r.left) - giro; // un giro leve agranda el rectángulo, no el botón
+      if (s.display !== 'contents' && s.display !== 'inline' && sale > 2) { h.set(p, `error: ${quien(e)} se sale ${Math.round(sale)} px de su caja, <${p.tagName.toLowerCase()}${p.id ? `#${p.id}` : p.className ? `.${String(p.className).split(' ')[0]}` : ''}>`); break; }
+      if (suelto(p)) break;
+    }
+  }
+  for (const e of listos) {
+    let fijo = false, corre = false; for (let p = e; p; p = p.parentElement) { const s = getComputedStyle(p); fijo ||= /fixed|sticky/.test(s.position); corre ||= /auto|scroll/.test(s.overflowX) && p !== document.body && p !== document.documentElement; }
+    if (fijo || corre || e.disabled) continue;
+    e.scrollIntoView({ block: 'center', behavior: 'instant' }); await new Promise(requestAnimationFrame);
+    const r = e.getBoundingClientRect(), y = r.top + r.height / 2;
+    for (const x of [r.left + 6, r.left + r.width / 2, r.right - 6]) {
+      const t = document.elementFromPoint(x, y); if (!t || e.contains(t) || t.contains(e) || t.closest('label')?.contains(e)) continue;
+      h.set(e, `error: ${quien(e)} queda tapado por ${quien(t)}`); break;
+    }
+  }
+  for (const [d, abierto, nombre] of plegados) { d.open = abierto; if (nombre !== null) d.setAttribute('name', nombre); }
+  scrollTo({ top: y0, behavior: 'instant' }); return [...h.values()];
 }
 
 /** Fotos estiradas, o recortadas hasta perder más de la mitad. Corre al final, cuando ya cargaron las diferidas. */
@@ -128,7 +159,7 @@ for (const v of VISTAS) {
   }
   // Agrupados: cien cuadros que faltan no deben tapar los demás hallazgos.
   if (perdidos.size) consola.add(`aviso: no cargó ${[...perdidos][0].slice(0, 100)}${perdidos.size > 1 ? ` y ${perdidos.size - 1} archivos más` : ''}`);
-  const todo = [...new Set([...consola, ...lista, ...await p.evaluate(medirFotos)])].sort((a, b) => b.startsWith('error') - a.startsWith('error'));
+  const todo = [...new Set([...consola, ...lista, ...await p.evaluate(medirFotos), ...await p.evaluate(medirControles)])].sort((a, b) => b.startsWith('error') - a.startsWith('error'));
   errores += todo.filter((x) => x.startsWith('error')).length;
   console.log(`\n${v.n} (${v.width}×${v.height}): ${todo.length ? '' : 'sin hallazgos'}`); todo.slice(0, 20).forEach((x) => console.log(`  ${x}`)); if (todo.length > 20) console.log(`  y ${todo.length - 20} más`);
   await ctx.close();

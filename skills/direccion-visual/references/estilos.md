@@ -38,7 +38,7 @@ La más pedida para aplicaciones y la más fácil de hacer mal. Ejemplo: `landin
 - **Todo responde al cursor:** menú que despliega una cortina desenfocada, dock que se agranda, tarjetas con un resplandor de puntos que sigue al puntero, carril que se arrastra, botón de compra con su propia retícula. Cada una tiene su equivalente con teclado y con el dedo.
 - **Radios continuos:** 24 px en paneles, 32 en tarjetas, píldora en botones. Los interiores siguen al exterior.
 - **Aparatos genéricos** dibujados en CSS, sin logo ni forma registrada de un fabricante.
-- **La compra siempre a mano:** píldora acoplada abajo que se transforma para elegir sistema, y se retira cuando llega el precio.
+- **La compra siempre a mano:** píldora acoplada abajo que se transforma para elegir sistema, y se retira cuando llega el precio o cuando taparía algo que se lee o se toca.
 - **La luz se enciende al comprar:** precio y preguntas pasan a blanco, y la barra cambia con ellos.
 - **Movimiento:** `cubic-bezier(.32,.72,0,1)` para desplazar, resorte corto para fichas, titulares que se enfocan al llegar. Nada rebota más de un 5 %.
 - **Densidad:** una idea por pantalla y mucho negro alrededor. Si parece vacío a 1440 px, agrandar el producto antes que agregar cosas.
