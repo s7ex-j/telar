@@ -1,6 +1,6 @@
 # Telar
 
-Plugin para que Claude diseñe interfaces web con una idea propia en cada proyecto, también en 3D. Trae diez skills, once plantillas y herramientas de revisión. **[Ver la galería en vivo](https://s7ex-j.github.io/telar/)**
+Plugin para que Claude diseñe interfaces web con una idea propia en cada proyecto, también en 3D. Trae once skills, once plantillas y herramientas de revisión. **[Ver la galería en vivo](https://s7ex-j.github.io/telar/)**
 
 [![La cámara rodea una cámara antigua de fuelle, pasa de la luz roja a la del taller y entra por el lente](docs/clips/taller-camaras.avif)](https://s7ex-j.github.io/telar/skills/escena-prerenderizada/assets/taller-camaras.html)
 
@@ -67,6 +67,7 @@ Las cuatro plantillas con three.js traen ambos; donde más se nota es en el reco
 | `interfaz-producto` | Paneles, formularios, tablas y pantallas de app |
 | `movimiento-ui` | Transiciones, microinteracciones y 3D con CSS |
 | `escena-3d` | Objetos y galerías con three.js |
+| `modelado-3d` | Modelos 3D creados desde texto, sin Blender ([guía](docs/modelado-3d.md)) |
 | `scroll-3d` | Cámara que avanza con el scroll |
 | `escena-prerenderizada` | Películas hechas en Blender que avanzan con el scroll, y dónde conseguir modelos y texturas libres |
 | `shaders-particulas` | Telas, partículas y efectos en la GPU |
@@ -94,6 +95,16 @@ Las plantillas cargan three.js completo para que abran con doble clic. Antes de 
 npm i -D esbuild three@0.188.0
 node skills/escena-3d/scripts/empaquetar.mjs pagina.html publicar
 ```
+
+## Modelar un objeto
+
+Telar trae el motor [Sculta](https://github.com/wrong-nebula/sculta) (MIT). Con Node basta:
+
+```bash
+node skills/modelado-3d/scripts/modelar.mjs skills/modelado-3d/references/ejemplo-camara.sculta --salida modelo
+```
+
+Deja un GLB para three.js y una vista con cuatro ángulos. La [guía de modelado](docs/modelado-3d.md) explica cómo pedirlo y sus límites.
 
 ## Rodar una película
 
@@ -136,6 +147,6 @@ npm run armar     # copia los módulos compartidos en las plantillas
 
 ## Referencias y licencia
 
-El texto y el código son propios. Las ideas de otros proyectos que influyeron están en [docs/referencias.md](docs/referencias.md).
+El texto y el código son propios, salvo el motor de modelado en `skills/modelado-3d/motor/`, que es [Sculta](https://github.com/wrong-nebula/sculta) con su propia licencia MIT. Las ideas de otros proyectos que influyeron están en [docs/referencias.md](docs/referencias.md).
 
 Código bajo licencia [MIT](LICENSE). Los modelos son CC0: [Antique Camera](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/AntiqueCamera), de Maximillan Kamps para UX3D, y [Barramundi Fish](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/BarramundiFish), de Microsoft. Los negocios y textos de las plantillas son inventados.

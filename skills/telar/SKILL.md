@@ -79,6 +79,7 @@ Aplica cuando la profundidad es 2 o 3. Decidirlo aquí y decirlo al usuario en u
 | Panel, formulario, tabla, app | `interfaz-producto` |
 | Transiciones, gestos, 3D con CSS | `movimiento-ui` |
 | Objeto o galería en three.js | `escena-3d` |
+| Crear un modelo 3D que no existe | `modelado-3d` |
 | Cámara que avanza con el scroll | `scroll-3d` |
 | Calidad de cine sin exigir GPU, modelos y texturas libres | `escena-prerenderizada` |
 | Telas, partículas, efectos propios | `shaders-particulas` |

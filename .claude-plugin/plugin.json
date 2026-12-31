@@ -1,6 +1,6 @@
 {
   "name": "telar",
-  "version": "0.8.1",
+  "version": "0.9.0",
   "description": "Diseño de interfaces web con criterio propio: dirección visual, landings, producto, movimiento, escenas 3D con three.js, películas prerenderizadas con scroll y revisión automática.",
   "author": { "name": "s7ex-j", "url": "https://github.com/s7ex-j" },
   "homepage": "https://github.com/s7ex-j/telar",

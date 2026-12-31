@@ -37,8 +37,13 @@ Para fijarlo en una página, escribe `<html lang="es" data-modo="estudio">`.
 | "¿De dónde saco un modelo 3D gratis para mi página?" | `escena-prerenderizada` |
 | "Hazla sobria, tipo macOS" o "algo como esta página: (enlace)" | `telar`, `direccion-visual`, `landing-narrativa` |
 | "Una página para mi app, con un panel que cambie de forma" | `movimiento-ui`, `landing-narrativa` |
+| "No tengo el modelo 3D de mi producto, créalo" | `modelado-3d`, `escena-3d` |
 | "El menú se siente lento" | `movimiento-ui` |
 | "¿Está lista para publicar?" | `revision-interfaz` |
+
+## Crear un modelo 3D
+
+Si necesitas un objeto que no tienes, Telar puede construirlo sin Blender. Está explicado en la [guía de modelado](modelado-3d.md).
 
 ## Adaptar una plantilla
 

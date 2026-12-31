@@ -1,5 +1,11 @@
 # Cambios
 
+## 0.9.0
+
+- **Skill nueva, `modelado-3d`:** crea objetos 3D a partir de un guion de texto y los exporta para three.js o para imprimir. No necesita Blender, tarjeta gráfica ni instalar nada además de Node.
+- El motor es [Sculta](https://github.com/wrong-nebula/sculta) 0.6.0 (MIT), incluido sin cambios, con un comando propio en español.
+- Guía de modelado y un ejemplo completo: una cámara de fotos.
+
 ## 0.8.1
 
 - **El revisor abre los desplegables y encuentra controles que se salen de su caja o quedan tapados.** Antes solo medía si la página entera se desbordaba. También mira dos tamaños más exigentes: celular de 360 px y laptop de 1366 × 680.

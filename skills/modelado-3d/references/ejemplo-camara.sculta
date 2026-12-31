@@ -1,0 +1,19 @@
+units("cm")
+# cuerpo con esquinas redondas
+cuerpo = extrude2d(fillet2d([(-6.2,-1.6,1.2),(6.2,-1.6,1.2),(6.2,1.6,1.2),(-6.2,1.6,1.2)], segs=10), 0, 5.4) | bevel(top_rim, 0.12, segs=4) | bevel(bottom_rim, 0.12, segs=4) | mat("cuero", color=(0.03,0.03,0.035), roughness=0.75)
+tapa = extrude2d(fillet2d([(-6.25,-1.65,1.25),(6.25,-1.65,1.25),(6.25,1.65,1.25),(-6.25,1.65,1.25)], segs=10), 5.4, 7.0) | cut(box(1.9,1.2,0.9), at=(3.4,-1.6,6.25)) | cut(box(1.1,1.2,0.7), at=(0.6,-1.6,6.25)) | bevel(top_rim, 0.18, segs=5) | mat("cromo", color=(0.78,0.78,0.76), metallic=1, roughness=0.28)
+base = extrude2d(fillet2d([(-6.25,-1.65,1.25),(6.25,-1.65,1.25),(6.25,1.65,1.25),(-6.25,1.65,1.25)], segs=10), -0.5, 0) | bevel(bottom_rim, 0.12, segs=4) | mat("cromo", color=(0.78,0.78,0.76), metallic=1, roughness=0.28)
+# lente
+aro = revolve([(1.9,0),(2.55,0),(2.55,0.5),(2.4,0.6),(2.4,1.5),(2.2,1.7),(2.2,2.4),(2.05,2.5),(1.9,2.5),(1.75,1.7)], segs=96) | rot(90,0,0) | move(-0.6,-1.55,2.75) | mat("negro", color=(0.02,0.02,0.022), metallic=0.4, roughness=0.35)
+moleteado = box(0.09,0.12,0.62) | radial(72, r=2.42) | move(0,0,1.05) | rot(90,0,0) | move(-0.6,-1.55,2.75) | mat("cromo2", color=(0.7,0.7,0.68), metallic=1, roughness=0.35)
+vidrio = ellipsoid(1.8,1.8,0.55) | rot(90,0,0) | move(-0.6,-3.1,2.75) | mat("vidrio", color=(0.75,0.85,1.0), roughness=0.02, transmission=1)
+fondo_lente = cyl(1.75,0.1,segs=64) | rot(90,0,0) | move(-0.6,-1.75,2.75) | mat("oscuro", color=(0.01,0.01,0.02), roughness=0.3)
+visor = box(1.75,0.12,0.75) | move(3.4,-1.25,6.25) | mat("vidrio", color=(0.75,0.85,1.0), roughness=0.02, transmission=1)
+# mandos
+def dial(r, h, n) = cyl(r, h, segs=64) | bevel(top_rim, 0.06, segs=3) | cut(cyl(0.05, h*3, segs=8) | radial(n, r=r)) | mat("cromo", color=(0.78,0.78,0.76), metallic=1, roughness=0.28)
+dial_vel = dial(0.85, 0.6, 40) | on(tapa) | move(2.6,0,0)
+dial_reb = dial(1.0, 0.5, 48) | on(tapa) | move(-4.6,0,0)
+disparador = cyl(0.36,0.35,segs=48) | bevel(top_rim,0.08,segs=4) | on(tapa) | move(4.4,-0.2,0) | mat("rojo", color=(0.75,0.06,0.03), metallic=0.2, roughness=0.3)
+zapata = box(1.7,1.5,0.25) | cut(box(1.3,2,0.2), at=(0,0,0.06)) | on(tapa) | move(-0.6,0.2,0) | mat("cromo", color=(0.78,0.78,0.76), metallic=1, roughness=0.28)
+_t = cyl(0.13,0.06,segs=24) | bevel(top_rim,0.02,segs=2) | cut(box(0.3,0.03,0.05), at=(0,0,0.03)) | mat("cromo", color=(0.78,0.78,0.76), metallic=1, roughness=0.28)
+tornillos = inst(_t, at=[(-5.4,-1.68,6.2),(5.6,-1.68,6.2),(-5.6,-1.68,-0.25),(5.6,-1.68,-0.25)], rot=[(90,0,0),(90,40,0),(90,70,0),(90,15,0)])

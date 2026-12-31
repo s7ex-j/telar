@@ -12,6 +12,7 @@ Construir escenas que se ven bien, responden a la mano y no castigan al teléfon
 - Confirmar que el 3D muestra algo que una foto no puede: el otro lado, el espacio, el material al moverse. Si no, usar foto o CSS (`movimiento-ui`). Si nadie va a tocar el objeto, `escena-prerenderizada` se ve mejor y exige menos.
 - Definir la acción: mirar, girar, recorrer o elegir. Una por escena.
 - Decidir la versión sin 3D: imagen, lista o color de fondo.
+- Si no hay modelo del objeto y es mecánico o geométrico, construirlo con `modelado-3d`.
 
 ## Modo
 
